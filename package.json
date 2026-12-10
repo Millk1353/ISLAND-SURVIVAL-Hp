@@ -1,13 +1,15 @@
 {
   "name": "island-survival",
-  "version": "47.0.0",
-  "description": "ISLAND SURVIVAL V47 - guest multiplayer, cinematic mobile start screen, auto lobbies, persistent worlds",
+  "version": "50.0.0",
+  "description": "ISLAND SURVIVAL V50 - visual upgrade isolated lobby worlds, tribes, store and teleport systems",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
     "check": "node --check server/server.js && npm run check:client",
     "check:client": "node scripts/check-client.js",
-    "test": "node scripts/smoke-test.js"
+    "test": "node scripts/combat-mining-test.js && node scripts/smoke-test.js",
+    "test:rules": "node scripts/combat-mining-test.js",
+    "test:e2e": "node scripts/e2e-browser-test.js"
   },
   "engines": {
     "node": ">=18"

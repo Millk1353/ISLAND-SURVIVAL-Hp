@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0e1a2b">
-<title>ISLAND SURVIVAL V45 — GUEST MULTIPLAYER</title>
+<title>ISLAND SURVIVAL V50 — GUEST MULTIPLAYER</title>
 
 <style>
 :root{
@@ -504,7 +504,7 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
 @media(max-height:430px) and (orientation:landscape){.mc-menu-head{height:38px}.home-hero{padding:2px 12px!important}.hero-kicker{padding:2px 9px;margin:0;font-size:9px}.hero-logo{margin:0}.hero-island{font-size:36px}.hero-logo h1{font-size:25px;margin:2px 0}.hero-logo p{font-size:9px;margin-top:4px}.hero-scene{height:65px;margin:3px 0 6px}.hero-stats{margin:4px}.home-actions .mc-big{min-height:34px}.home-secondary{margin-top:5px}.home-secondary .mc-big{min-height:30px}.mc-menu-footer{font-size:8px}}
 
 
-/* V47 — persistent multiplayer world fixes and mobile UI refinements */
+/* V48 — persistent multiplayer world fixes and mobile UI refinements */
 .mc-menu-shell{width:min(920px,96vw);max-height:94dvh;border-radius:24px;overflow:hidden;background:linear-gradient(145deg,#102c3c 0%,#174653 48%,#0e2638 100%);box-shadow:0 28px 90px #000b,0 0 0 1px #a5e4d322 inset}
 .mc-menu-head{height:54px;flex-shrink:0}.mc-menu-main{min-height:0}.home-hero{width:100%;max-width:820px}
 .hero-scene{height:clamp(90px,19vh,160px);border-radius:17px;background:linear-gradient(180deg,#5ba9c4 0%,#b6d9cf 60%,#73a86c 61%,#245c4b 100%);box-shadow:inset 0 -20px 30px #082b3577,0 10px 24px #0004}
@@ -517,6 +517,25 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
 .server-health{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 12px;margin:8px 0;border:1px solid #8fd6c344;border-radius:12px;background:linear-gradient(100deg,#102d3b,#163d43);font-size:11px;color:#d7ece7}.server-health #serverHealthText{flex:1;color:#b9d6d4}.server-health button{border:1px solid #8dd6c355;background:#1e4d53;color:#eafff8;border-radius:8px;padding:7px 11px;font:700 11px var(--font-ar)}.health-led{width:9px;height:9px;border-radius:50%;background:#8797a4}.server-health.online .health-led{background:#59e6a2;box-shadow:0 0 12px #59e6a2}.server-health.offline .health-led{background:#ff6877;box-shadow:0 0 10px #ff6877}
 @media(max-width:700px){.mc-menu-shell{width:98vw;max-height:96dvh;border-radius:18px}.home-actions{grid-template-columns:1fr 1fr}.home-actions #openServers{grid-column:auto}.home-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-scene{height:clamp(75px,16vh,118px)}}
 @media(max-height:430px) and (orientation:landscape){.mc-menu-shell{max-height:98dvh}.mc-menu-head{height:34px}.hero-scene{height:56px;margin:2px 0 4px}.home-actions .mc-big{min-height:31px}.home-secondary{margin-top:4px}.hero-stats{margin:3px;padding:2px}}
+
+#socialTools{position:fixed;z-index:24;top:68px;left:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:min(420px,58vw);pointer-events:auto}
+#socialTools button{border:1px solid #ffffff2b;border-radius:10px;padding:8px 10px;background:linear-gradient(180deg,#26394b,#152333);color:#f3f7fb;font:700 12px system-ui;box-shadow:0 4px 12px #0008;touch-action:manipulation}
+#socialTools button:active{transform:translateY(1px);filter:brightness(1.2)}
+@media(max-width:600px){#socialTools{top:62px;left:7px;max-width:54vw;gap:4px}#socialTools button{font-size:10px;padding:7px 8px;border-radius:8px}}
+
+/* V50 visual polish: crisp item art, premium equipment cards and tactile motion. */
+.pixel-item-icon{filter:drop-shadow(0 2px 1px #0009) drop-shadow(0 0 3px #9bc8ff22);overflow:visible}
+.item-art,.craft-icon{position:relative}
+.slot .item-art,.item .item-art{display:grid;place-items:center;min-width:38px;min-height:38px;border-radius:9px;background:linear-gradient(145deg,#213b54aa,#0a1725cc);box-shadow:inset 0 1px #ffffff20,inset 0 -2px #0005}
+.slot.active .item-art{background:linear-gradient(145deg,#385d7d,#152c43);box-shadow:inset 0 1px #ffffff55,0 0 10px #66c7ff55}
+.slot{transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
+.slot:active{transform:translateY(2px) scale(.96)}
+.item{transition:transform .14s ease,border-color .14s ease,filter .14s ease}
+.item:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.item .item-art .pixel-item-icon{width:42px;height:42px}
+.craft-icon .pixel-item-icon{width:40px;height:40px}
+.gear-piece .pixel-item-icon{width:48px;height:48px}
+@media(prefers-reduced-motion:reduce){.slot,.item{transition:none!important}}
 </style>
 </head>
 <body>
@@ -540,6 +559,12 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
 <div id="hint"><strong>جزيرة البقاء:</strong> اكسر الأشجار 🌲 والحجر 🪨 واجمع الموارد · ⚔️ قتال · ✋ استخدام · 🍎 أكل</div>
 <button id="chatToggle" type="button">💬 الشات</button>
 <section id="chatPanel" aria-label="محادثة العالم"><div id="chatMessages" aria-live="polite"></div><form id="chatForm"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="اكتب رسالة للاعبين..."/><button id="chatSend" type="submit">إرسال</button></form></section>
+<div id="socialTools" aria-label="أدوات الردهة" style="display:none">
+ <button type="button" id="spawnTeleport">🏠 السبون</button>
+ <button type="button" id="homeTools">📍 مواقعي</button>
+ <button type="button" id="shopTools">🛒 المتجر</button>
+ <button type="button" id="tribeTools">🏰 القبيلة</button>
+</div>
 <div id="controls" aria-label="أزرار التحكم">
  <div class="pad" aria-label="الحركة"><button class="ctrl" id="left" aria-label="يسار"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 8 13 24l16 16 6-6-10-10 10-10z"/></svg></button><button class="ctrl" id="right" aria-label="يمين"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m19 8 16 16-16 16-6-6 10-10-10-10z"/></svg></button></div>
  <div class="right-actions"><button class="ctrl jump" id="jump" aria-label="قفز" title="قفز"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 8 22h9v18h14V22h9z"/></svg></button><div class="actions"><button class="ctrl mine" id="mineAttack" aria-label="تكسير وضرب" title="تكسير وضرب"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m8 36 5 5 21-21-5-5zM25 7l4-4 16 16-4 4zM8 12l4-4 9 9-4 4z"/><path d="m7 39 5-5 5 5-5 5z"/></svg><small>⛏ ⚔</small></button><button class="ctrl place" id="buildUse" aria-label="بناء واستخدام" title="بناء واستخدام"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 4 19 10v21L24 45 5 35V14zM24 9 11 16l13 7 13-7zM9 20v12l13 7V27zM39 20l-13 7v12l13-7z"/></svg><small>▣ ✋</small></button></div></div>
@@ -559,7 +584,7 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
 <div class="mp-name-row"><input id="mpServerUrl" placeholder="عنوان الخادم (ws:// أو wss://)"><button class="mc-big secondary" id="mpSaveUrl" style="min-height:40px;margin:0;padding:6px 14px;font-size:12px">حفظ العنوان</button></div>
 <div style="display:flex;gap:7px;margin:8px 0"><input id="lobbySearch" class="mc-field" style="flex:1;min-width:0" placeholder="ابحث برقم الردهة أو اسمها"><button class="mc-big secondary" id="lobbySearchBtn" style="margin:0;min-height:42px">بحث</button></div><div id="savedLobbyList" class="server-list"></div><h3 style="margin:12px 0 6px">كل الردهـات</h3><div id="serverList" class="server-list"></div>
 <p class="menu-foot">الردهـات تُنشأ تلقائيًا عند امتلاء السابقة، ولا تُحذف عند خروج اللاعبين. احفظ رقم ردهتك للعودة إلى عالمك.</p></section>
-<section id="menuOptions" class="mc-page" hidden><div class="mc-page-title"><button class="mc-back" data-back>‹</button><h2>الإعدادات</h2></div><div class="menu-settings open"><label>الصعوبة<select id="menuDifficulty"><option value="easy">سهل</option><option value="normal">عادي</option><option value="hard">صعب</option></select></label><label>حجم التحكم<input id="menuTouchScale" type="range" min="0.85" max="1.25" step="0.05" value="1"></label><label class="menu-check"><input id="menuShowHints" type="checkbox" checked> إظهار التلميحات</label></div></section></main><footer class="mc-menu-footer">ISLAND SURVIVAL V47 · العب مباشرة كضيف</footer></div></div>
+<section id="menuOptions" class="mc-page" hidden><div class="mc-page-title"><button class="mc-back" data-back>‹</button><h2>الإعدادات</h2></div><div class="menu-settings open"><label>الصعوبة<select id="menuDifficulty"><option value="easy">سهل</option><option value="normal">عادي</option><option value="hard">صعب</option></select></label><label>حجم التحكم<input id="menuTouchScale" type="range" min="0.85" max="1.25" step="0.05" value="1"></label><label class="menu-check"><input id="menuShowHints" type="checkbox" checked> إظهار التلميحات</label></div></section></main><footer class="mc-menu-footer">ISLAND SURVIVAL V48 · العب مباشرة كضيف</footer></div></div>
 <div id="artGuide" hidden style="position:fixed;inset:0;z-index:80;background:#050b14ee;overflow:auto;padding:14px;touch-action:pan-y"><div style="max-width:1100px;margin:auto;background:#15263b;border:2px solid #d69b45;border-radius:16px;padding:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><b style="font-size:18px">🎨 دليل رسومات اللعبة</b><button id="closeArtGuide" class="mc-big secondary" style="width:auto;min-height:40px;margin:0;padding:6px 14px">إغلاق ✕</button></div><p style="font-size:12px;color:#c5d5e5">مرجع الموارد والبلوكات والقوائم وأزرار التحكم المرفق مع نسخة اللعبة.</p><h3>الموارد والقوائم والتحكم</h3><img src="/assets/resource-and-ui-art.jpg" alt="رسومات الموارد والقوائم وأزرار التحكم" style="display:block;width:100%;height:auto;border-radius:10px"><h3>البلوكات وأشكال الموارد</h3><img src="/assets/block-and-controls-art.jpg" alt="رسومات البلوكات والموارد" style="display:block;width:100%;height:auto;border-radius:10px"></div></div>
 <div id="rotate">↻<br>لف الهاتف للوضع الأفقي<br><span style="font-size:13px;color:#9eb3c5">اللعبة مصممة للعب بالعرض فقط</span></div>
 <script>
@@ -698,7 +723,7 @@ RECIPES.push(
 // الأدوات الإضافية تُنقل إلى الخانات الثماني من الحقيبة عند الضغط عليها.
 Object.assign(ITEMS,{seed_oak:{n:'بذور البلوط',e:'🌱'},seed_spruce:{n:'بذور التنوب',e:'🌱'},seed_birch:{n:'بذور البتولا',e:'🌱'},seed_jungle:{n:'بذور الأدغال',e:'🌱'},seed_acacia:{n:'بذور الأكاسيا',e:'🌱'},seed_dark_oak:{n:'بذور البلوط الداكن',e:'🌱'},seed_mangrove:{n:'بذور القرم',e:'🌱'},seed_cherry:{n:'بذور الكرز',e:'🌱'},seed_carrot:{n:'بذور الجزر',e:'🥕'},seed_potato:{n:'بذور البطاطس',e:'🥔'},seed_beetroot:{n:'بذور الشمندر',e:'🫜'},seed_pumpkin:{n:'بذور اليقطين',e:'🎃'},seed_melon:{n:'بذور البطيخ',e:'🍉'},wheat:{n:'قمح',e:'🌾'},carrot:{n:'جزر',e:'🥕'},potato:{n:'بطاطس',e:'🥔'},beetroot:{n:'شمندر',e:'🫜'},pumpkin:{n:'يقطين',e:'🎃'},melon:{n:'بطيخ',e:'🍉'}});
 Object.assign(ITEMS,{raw_chicken:{n:'دجاج نيء',e:'🍗'},cooked_chicken:{n:'دجاج مطبوخ',e:'🍗'},emerald:{n:'زمرد',e:'💚'},lapis:{n:'لازورد',e:'🔵'},redstone:{n:'ريدستون',e:'🔴'},quartz:{n:'كوارتز',e:'⬜'},netherite:{n:'نيذرايت',e:'⬛'},flint:{n:'صوان',e:'🪨'},potato:{n:'بطاطس',e:'🥔'},carrot:{n:'جزر',e:'🥕'},beetroot:{n:'شمندر',e:'🫜'},sugar:{n:'سكر',e:'🍬'},egg:{n:'بيضة',e:'🥚'},milk:{n:'حليب',e:'🥛'}});
-// V47: any inventory item whose key matches a real world tile is placeable by default.
+// V48: any inventory item whose key matches a real world tile is placeable by default.
 for(const [itemKey,itemDef] of Object.entries(ITEMS)){if(itemDef&&itemDef.b===undefined&&ID[itemKey]!==undefined)itemDef.b=ID[itemKey];}
 
 const ARMOR={helmet_leather:['helmet',2],chest_leather:['chest',3],legs_leather:['legs',2],boots_leather:['boots',1],helmet_iron:['helmet',3],chest_iron:['chest',6],legs_iron:['legs',5],boots_iron:['boots',2],helmet_diamond:['helmet',5],chest_diamond:['chest',9],legs_diamond:['legs',7],boots_diamond:['boots',4]};
@@ -716,10 +741,62 @@ let activeChest=null,activeFurnace=null,activeModal='bag',stationUiClock=0;
 let worldType='classic',worldSeed=1,skinIndex=0,craftCategory='all';
 const SKINS=[{name:'المغامر',skin:'#f0c49a',shirt:'#2d5a8a',pants:'#2a4a70',hair:'#2b2018'},{name:'المستكشف',skin:'#d99b72',shirt:'#4f8054',pants:'#443b63',hair:'#33241c'},{name:'الناجي',skin:'#f4d3aa',shirt:'#9a563e',pants:'#374d56',hair:'#6b4529'},{name:'حارس الغابة',skin:'#b87955',shirt:'#6c6e3b',pants:'#3b4634',hair:'#211a14'},{name:'الرحّال',skin:'#e5b88d',shirt:'#7c4d91',pants:'#394f75',hair:'#3c2c25'}];
 let settings={difficulty:'normal',touchScale:1,showHints:true,soundEnabled:true,soundVolume:.42};
-function maxDurability(k){return k==='pick5'||k==='pick4'||k==='sword4'||k==='sword3'?420:k==='pick3'||k==='sword2'||k==='axe3'||k==='axe4'?280:k==='pick_copper'||k==='axe_copper'||k==='sword_copper'||k==='shovel_copper'?190:k==='pick2'||k==='axe2'||k==='shovel3'?150:100}
+/* ===== V49: combat + mining rules. Pure data/functions (no DOM access) so scripts/combat-mining-test.js can execute them directly. ===== */
+/* V49-LOGIC-BEGIN */
+// Material -> harvest level (same numbers as BL[id][4]) and base mining speed. Tool keys keep the project's existing naming.
+const V49_MATERIALS={wood:{level:1,speed:2},stone:{level:2,speed:3.5},copper:{level:2,speed:4.5},iron:{level:3,speed:6},diamond:{level:4,speed:8.5},netherite:{level:5,speed:10.5}};
+const V49_HAND_DAMAGE=2,V49_BOW_DAMAGE=18,V49_HAND_SPEED=1;
+const V49_TOOLS={};
+(function(){const defs={
+ pick:[['pick1','wood',3],['pick2','stone',5],['pick_copper','copper',7],['pick3','iron',8],['pick4','diamond',12],['pick5','netherite',16]],
+ axe:[['axe1','wood',6],['axe2','stone',9],['axe_copper','copper',11],['axe3','iron',14],['axe4','diamond',19],['diamond_axe','diamond',19]],
+ shovel:[['shovel1','wood',4],['shovel2','stone',6],['shovel_copper','copper',7],['shovel3','iron',9],['shovel4','diamond',11]],
+ hoe:[['hoe1','wood',3],['hoe2','stone',4],['hoe_copper','copper',5],['hoe3','iron',6],['hoe4','diamond',8]],
+ sword:[['sword1','wood',8],['sword2','stone',12],['sword_copper','copper',15],['sword3','diamond',20],['sword4','netherite',28]]};
+ for(const cls in defs)for(const [key,mat,dmg] of defs[cls]){const m=V49_MATERIALS[mat];V49_TOOLS[key]={cls,mat,level:m.level,speed:m.speed,dmg}}})();
+const V49_DUR={hoe2:150,hoe3:280,hoe4:420,diamond_axe:280};
+const V49_UNBREAKABLE=['bedrock','water','lava'];
+const V49_HARD_MULT={obsidian:4,ancient_debris:3};
+const V49_BREAK_K=1.25,V49_WRONG_TOOL_PENALTY=3.33,V49_MIN_BREAK=.05,V49_MAX_BREAK=20;
+// Which tool family is "correct" for a block (by block name). 'any' = no tool gives a speed bonus.
+function v49BlockClass(name){
+ if(/(^|_)log$|plank|^wood$|^workbench$|^chest$|^door$|^bookshelf$|^bed$|^cactus$|^campfire$/.test(name))return 'axe';
+ if(/^(leaves|crop|moss|mushroom|chorus|fungus_block)$/.test(name))return 'hoe';
+ if(/^(dirt|grass|sand|gravel|clay|snow|soul_sand|farmland)$/.test(name))return 'shovel';
+ if(/^(torch|glass|end_crystal|glowstone)$/.test(name))return 'any';
+ return 'pick';
+}
+// Only the item in the SELECTED hotbar slot counts; anything else in the bag is ignored.
+function v49HeldKey(slotKey,inv){return slotKey&&inv&&inv[slotKey]>0?slotKey:''}
+// Blocks with a required tier (need>0) only drop resources for a pickaxe of that level or higher.
+function v49HarvestOk(need,key){const t=V49_TOOLS[key];return !need||(!!t&&t.cls==='pick'&&t.level>=need)}
+function v49MiningInfo(name,hardness,need,key,efficiency){
+ if(V49_UNBREAKABLE.includes(name))return {breakable:false,time:Infinity,speed:0,correct:false,drops:false,cls:v49BlockClass(name)};
+ const cls=v49BlockClass(name),t=V49_TOOLS[key]||null;
+ const correct=!!t&&cls!=='any'&&t.cls===cls;
+ const drops=v49HarvestOk(need,key);
+ let speed=correct?t.speed:V49_HAND_SPEED;
+ if(correct&&efficiency)speed*=1+efficiency*.28;
+ let time=hardness*(V49_HARD_MULT[name]||1)*V49_BREAK_K*(drops?1:V49_WRONG_TOOL_PENALTY)/speed;
+ time=Math.min(V49_MAX_BREAK,Math.max(V49_MIN_BREAK,time));
+ return {breakable:true,time,speed,correct,drops,cls};
+}
+function v49MeleeDamage(key,ench){const t=V49_TOOLS[key];if(!t)return V49_HAND_DAMAGE;return t.dmg+(((ench&&ench[key]&&ench[key].sharpness)||0)*3)}
+// Mining swing speed (swings per second) follows the tool speed so animation, particles and sound match the real break time.
+function v49SwingRate(speed){return Math.min(4.2,Math.max(1.6,1.2+speed*.3))}
+// Durability cost of breaking one block with the held item (0 = free). Swords wear twice as fast when misused as a mining tool.
+function v49BlockDurabilityCost(key,hardness,durEnch){const t=V49_TOOLS[key];if(!t||hardness<.3)return 0;return (t.cls==='sword'?2:1)*Math.max(.35,1-(durEnch||0)*.2)}
+/* V49-LOGIC-END */
+Object.assign(ITEMS,{hoe1:{n:'معزقة خشبية',e:'🌾'},hoe2:{n:'معزقة حجرية',e:'🌾'},hoe3:{n:'معزقة حديدية',e:'🌾'},hoe4:{n:'معزقة ألماسية',e:'🌾'}});
+RECIPES.push(['hoe1',1,{plank:2,stick:2}],['hoe2',1,{stone:2,stick:2}],['hoe3',1,{iron_ingot:2,stick:2}],['hoe4',1,{diamond:2,stick:2}]);
+let mineSwing=0,mineWarnKey='';
+function v49SwingP(){return mine.p>0?Math.max(.001,mineSwing):0}
+function maxDurability(k){if(V49_DUR[k])return V49_DUR[k];return k==='pick5'||k==='pick4'||k==='sword4'||k==='sword3'?420:k==='pick3'||k==='sword2'||k==='axe3'||k==='axe4'?280:k==='pick_copper'||k==='axe_copper'||k==='sword_copper'||k==='shovel_copper'?190:k==='pick2'||k==='axe2'||k==='shovel3'?150:100}
 function consumeDurability(k,amount=1){if(!k||!items[k])return;durability[k]=durability[k]??maxDurability(k);durability[k]=Math.max(0,durability[k]-amount);if(!durability[k]){items[k]=Math.max(0,items[k]-1);delete durability[k];say('انكسرت الأداة: '+(ITEMS[k]?.n||k));renderHot()}}
 ARMOR.shield=['shield',2];
 for(const [tier,vals] of Object.entries({gold:[4,7,6,3],netherite:[6,11,9,5]})){['helmet','chest','legs','boots'].forEach((slot,i)=>{ARMOR[slot+'_'+tier]=[slot,vals[i]]})}
+function armorPalette(k){const key=String(k||'');return key.includes('netherite')?['#342e3b','#766477','#c0a4ae']:key.includes('diamond')?['#168e9a','#54e5e5','#c2ffff']:key.includes('gold')?['#a96e17','#f5c542','#ffed9a']:key.includes('iron')?['#8796a5','#d8e0e8','#f3f6f8']:key.includes('copper')?['#a95831','#dc8957','#f4c18d']:key.includes('leather')?['#684326','#a66a3d','#d59b62']:['#626d7a','#aeb7c0','#dce2e7']}
+function armorTint(k){return armorPalette(k)[1]}function armorShade(k){return armorPalette(k)[0]}function armorShine(k){return armorPalette(k)[2]}
 function armorRating(){return Object.values(equipment).reduce((v,k)=>v+(k&&ARMOR[k]?ARMOR[k][1]:0),0)}
 function armorEquip(k){const a=ARMOR[k];if(!a||!items[k])return false;const slot=a[0],old=equipment[slot];items[k]--;if(old)items[old]=(items[old]||0)+1;equipment[slot]=k;renderHot();say('تم ارتداء '+ITEMS[k].n);return true}
 
@@ -1273,23 +1350,18 @@ function breakBlock(x,y,id,ok){const b=BL[id];if(id===ID.end_crystal&&worldType=
 }
 function mining(dt){
  const tg=target();let active=mineBtn||mineMouse||mineTouch||mineAutoT>0;if(mineAutoT>0)mineAutoT=Math.max(0,mineAutoT-dt);if(!tg||!active){mine.p=0;return}
- const id=tileAt(tg.x,tg.y);if(!id||id===ID.water||id===ID.lava||id===ID.bedrock){mine.p=0;if(!mineBtn&&!mineMouse)mineAutoT=0;return}
- if(mine.x!==tg.x||mine.y!==tg.y){mine.x=tg.x;mine.y=tg.y;mine.p=0}
- const b=BL[id],need=b[4],has=pickTier(),base=b[3],nm=b[0],held=HOT[selected]||'';
- const isOre=nm.includes('ore')||['stone','deepslate','basalt','blackstone','nether_bricks','obsidian','bedrock','amethyst','amethyst'].includes(nm);
- const isWood=['wood','log','leaves','plank'].includes(nm),isSoft=['dirt','grass','sand','gravel','clay','soul_sand','snow'].includes(nm);
- const toolClass=held.startsWith('pick')?'pick':held.startsWith('axe')?'axe':held.startsWith('shovel')?'shovel':'';
- const toolTier=toolClass==='pick'?({pick1:1,pick2:2,pick_copper:2,pick3:3,pick4:4,pick5:5}[held]||0):toolClass==='axe'?({axe1:1,axe2:2,axe_copper:2,axe3:3,axe4:4}[held]||0):toolClass==='shovel'?({shovel1:1,shovel2:2,shovel_copper:2,shovel3:3,shovel4:4}[held]||0):0;
- const correct=(isOre&&toolClass==='pick')||(isWood&&toolClass==='axe')||(isSoft&&toolClass==='shovel');
- const ok=need===0||toolTier>=need;
- if(need>0&&(!ok|| (isOre&&toolClass!=='pick'))){say('الأداة غير مناسبة أو تحتاج مستوى أعلى — '+b[1]);mine.p=0;return}
- let sp=correct?([0,2.5,4,6,8,10][toolTier]||1):.22;
- if(isWood&&toolClass==='axe'&&correct)sp*=4.2;
- if(isWood&&!correct)sp=.72;
- if(!toolClass)sp=isWood?.62:.12;
- if(toolClass&&correct&&toolTier<need&&need>0)sp*=.35;
- sp*=1+(((enchantments[held]||{}).efficiency||0)*.28);mine.p+=dt*sp/Math.max(.15,base);if(Math.random()<dt*10)particles.push({x:tg.x*TILE+Math.random()*TILE,y:tg.y*TILE+Math.random()*TILE,vx:(Math.random()-.5)*55,vy:-25-Math.random()*55,life:.22,dlife:.22,color:b[7]||'#c7cbd1',sz:1.5+Math.random()*2});miningSfxClock-=dt;if(miningSfxClock<=0){sfx('mine');miningSfxClock=.42}
- if(mine.p>=1){mine.p=0;breakBlock(tg.x,tg.y,id,ok);mineAutoT=0;aimT=0;if(ok&&toolClass&&correct)consumeDurability(held,Math.max(.35,1-(((enchantments[held]||{}).durability||0)*.2)))}
+ const id=tileAt(tg.x,tg.y);if(!id||id===ID.water||id===ID.lava||id===ID.bedrock||!BL[id]){mine.p=0;if(!mineBtn&&!mineMouse)mineAutoT=0;return}
+ if(mine.x!==tg.x||mine.y!==tg.y){mine.x=tg.x;mine.y=tg.y;mine.p=0;mineWarnKey=''}
+ // V49: only the item in the selected hotbar slot decides speed, drops and durability.
+ const b=BL[id],need=b[4],base=b[3],nm=b[0],held=v49HeldKey(HOT[selected],items);
+ const info=v49MiningInfo(nm,base,need,held,((enchantments[held]||{}).efficiency||0));
+ if(!info.breakable){mine.p=0;return}
+ const wk=tg.x+','+tg.y;if(!info.drops&&mineWarnKey!==wk){mineWarnKey=wk;say('⚠️ تحتاج معولًا بمستوى أعلى للحصول على موارد '+b[1]+' — سيتحطم دون إسقاط')}
+ mine.p+=dt/info.time;
+ const rate=v49SwingRate(info.speed);mineSwing=(mineSwing+dt*rate)%1;
+ if(Math.random()<dt*rate*2.5)particles.push({x:tg.x*TILE+Math.random()*TILE,y:tg.y*TILE+Math.random()*TILE,vx:(Math.random()-.5)*55,vy:-25-Math.random()*55,life:.22,dlife:.22,color:b[7]||'#c7cbd1',sz:1.5+Math.random()*2});
+ miningSfxClock-=dt;if(miningSfxClock<=0){sfx('mine');miningSfxClock=1/rate}
+ if(mine.p>=1){mine.p=0;breakBlock(tg.x,tg.y,id,info.drops);mineAutoT=0;aimT=0;const cost=v49BlockDurabilityCost(held,base,(enchantments[held]||{}).durability||0);if(cost>0)consumeDurability(held,cost)}
 }
 function place(){
  const tg=target();if(!tg)return;
@@ -1324,7 +1396,7 @@ function resize(){viewW=canvas.width=innerWidth*devicePixelRatio;viewH=canvas.he
 /* ============ 9) UI ============ */
 /* V23 VISUAL IDENTITY: purpose-built pixel silhouettes for every tool family and material tier. */
 function toolTierInfo(k){
- const m=/^(pick|axe|shovel|sword)([1-5])$/.exec(k||''); if(!m){if(/^(pick|axe|sword|shovel)_copper$/.test(k||''))return {family:(k||'').split('_')[0],tier:2,mat:['#a95831','#dc8957','#f4c18d']};return null;}
+ const m=/^(pick|axe|shovel|sword|hoe)([1-5])$/.exec(k||''); if(!m){if(/^(pick|axe|sword|shovel|hoe)_copper$/.test(k||''))return {family:(k||'').split('_')[0],tier:2,mat:['#a95831','#dc8957','#f4c18d']};return null;}
  const tier=+m[2],family=m[1];
  const mats={1:['#b9824b','#e2b77a','#704525'],2:['#8d98a5','#d0d7df','#505b68'],3:['#aeb9c5','#eef4fa','#596674'],4:['#42c9d9','#b9fbff','#17758c'],5:['#393943','#aaa9b8','#171820']};
  return {family,tier,mat:mats[tier]||mats[1]};
@@ -1350,7 +1422,11 @@ function buildToolGrid(family,tier){
   const w=[3,5,6,6,6,5,3];for(let r=0;r<7;r++){const y=2+r;for(let x=9;x<9+w[r];x++){set(x,y,'A');if(x===9)set(x,y,'C');if(x===8+w[r])set(x,y,'B')}set(9+1,y,r<3?'B':'A')}
   for(let x=9;x<14;x++)set(x,2,'B');
   for(let y=4;y<=6;y++){set(5,y,'A');set(6,y,'C')}set(5,4,'B');
- }else if(family==='shovel'){
+ }else if(family==='hoe'){
+   handle(3,15);
+   for(let x=3;x<=9;x++){set(x,2,'B');set(x,3,'A')}
+   set(3,4,'A');set(4,4,'C');set(3,5,'C');
+  }else if(family==='shovel'){
   handle(8,13);for(let x=5;x<=10;x++)set(x,14,'S');set(5,14,'T');set(10,14,'T');set(5,13,'S');set(10,13,'S');
   const w=[2,4,6,6,6,6,4,2];for(let r=0;r<8;r++){const y=r,x0=8-w[r]/2;for(let x=x0;x<x0+w[r];x++)set(x,y,x===x0?'C':x===x0+w[r]-1?'C':'A');set(7,y,'B')}
   set(7,8,'W');set(8,8,'C');
@@ -1396,7 +1472,15 @@ function itemIcon(k){
  const c=palettes[family],tool=/pick|axe|sword|shovel|hoe|flint_steel/.test(key),armor=/helmet|chest_|legs_|boots_|armor/.test(key);
  let shape='';
  if(tool){shape='<path d="M9 4h6v4h5v4h-5v12h-6V12H4V8h5z" fill="'+c[1]+'" stroke="#182333" stroke-width="1.2"/><path d="M10 5h4v6h-4z" fill="'+c[2]+'"/>';if(/sword/.test(key))shape='<path d="M16 3 20 7 9 18 6 15z" fill="'+c[2]+'" stroke="#182333"/><path d="M5 16 9 20 7 23 3 19z" fill="'+c[1]+'"/><path d="M7 17 10 20" stroke="#182333" stroke-width="2"/>';if(/axe/.test(key))shape='<path d="M10 5h4v17h-4z" fill="'+c[1]+'"/><path d="M12 4h8v4h-4v5h-8V9h4z" fill="'+c[2]+'" stroke="#182333"/>';if(/flint_steel/.test(key))shape='<path d="M7 5 17 3 20 7 10 10z" fill="'+c[2]+'"/><path d="M7 8 13 12 8 22 4 20z" fill="'+c[1]+'"/><path d="m17 12 2-4 2 4-2 3z" fill="#ffb12e"/>'}
- else if(armor)shape='<path d="M7 5 12 3 17 5 21 10 17 13 16 22H8L7 13 3 10z" fill="'+c[1]+'" stroke="#182333" stroke-width="1.2"/><path d="M8 6 12 8 16 6 18 11 15 13 14 20H10L9 13 6 11z" fill="'+c[2]+'"/>';
+ else if(armor){
+  const mat=key.includes('netherite')?'netherite':key.includes('diamond')?'diamond':key.includes('gold')?'gold':key.includes('iron')?'iron':key.includes('copper')?'copper':key.includes('leather')?'wood':'stone';
+  const ac=palettes[mat],shine=ac[2],base=ac[1],dark=ac[0];
+  if(key.includes('helmet'))shape='<path d="M4 12V9Q4 3 12 3T20 9V12H18V19H6V12Z" fill="'+base+'" stroke="#182333" stroke-width="1.3"/><path d="M6 9Q12 5 18 9V12H6Z" fill="'+shine+'"/><path d="M5 13H19V16H5Z" fill="'+dark+'"/><path d="M9 14H15" stroke="'+shine+'" stroke-width="1.5"/>';
+  else if(key.includes('boots'))shape='<path d="M6 3H11V13L15 16H21V21H4V17L7 14Z" fill="'+base+'" stroke="#182333" stroke-width="1.3"/><path d="M7 5H10V13L15 17H19V19H6V16L9 13Z" fill="'+shine+'"/><path d="M5 20H20" stroke="'+dark+'" stroke-width="2"/>';
+  else if(key.includes('legs'))shape='<path d="M5 3H19L18 10 16 21H12L11 12 9 21H5L6 10Z" fill="'+base+'" stroke="#182333" stroke-width="1.3"/><path d="M7 5H17L16 10H8Z" fill="'+shine+'"/><path d="M12 5V12" stroke="'+dark+'" stroke-width="1.5"/><path d="M6 17H10M14 17H17" stroke="'+shine+'" stroke-width="1.5"/>';
+  else if(key.includes('shield'))shape='<path d="M12 2 21 6V12Q20 19 12 23Q4 19 3 12V6Z" fill="'+base+'" stroke="#182333" stroke-width="1.4"/><path d="M12 4 18 7V12Q17 17 12 20Z" fill="'+shine+'"/><path d="M12 4V20M5 9H19" stroke="'+dark+'" stroke-width="1.4"/><path d="M10 8 12 6 14 8 12 16Z" fill="'+shine+'"/>';
+  else shape='<path d="M7 3 12 6 17 3 22 8 19 13 17 22H7L5 13 2 8Z" fill="'+base+'" stroke="#182333" stroke-width="1.3"/><path d="M7 5 12 8 17 5 19 9 16 12 15 20H9L8 12 5 9Z" fill="'+shine+'"/><path d="M12 8V20M8 13H16" stroke="'+dark+'" stroke-width="1.4"/><path d="M4 8 8 11M20 8 16 11" stroke="'+shine+'" stroke-width="1.5"/>';
+ }
  else if(/furnace/.test(key))shape='<rect x="3" y="3" width="18" height="18" rx="2" fill="#697786" stroke="#172536"/><rect x="7" y="7" width="10" height="8" fill="#263444"/><path d="M9 15q-2-4 1-5l2 3 2-4q4 5 0 8z" fill="#ff9d32"/>';
  else if(/furnace|workbench|chest|craft/.test(key))shape='<rect x="3" y="5" width="18" height="15" fill="'+c[1]+'" stroke="#182333"/><path d="M3 9h18M11 9v11" stroke="'+c[2]+'" stroke-width="2"/>';
  else if(/ore|ingot|raw_|gold|iron|diamond|netherite|copper|lapis|emerald|quartz/.test(key))shape='<path d="M5 7 11 3 20 7 18 18 9 21 3 14z" fill="'+c[1]+'" stroke="#182333"/><path d="m11 3 2 8 7-4M13 11l-4 10" stroke="'+c[2]+'" stroke-width="2" fill="none"/>';
@@ -1425,11 +1509,15 @@ function drawHeldTool(ctx,k,face,run,mineP){
  if(!t){if(k==='bow'){ctx.strokeStyle='#b9824b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-5,11,-1.2,1.2);ctx.stroke()}return}
  const sp=toolSprite(k);if(!sp)return;
  const now=performance.now(),swing=mineP>0,bob=run?Math.sin(now/80)*.22:0;
+ // Smooth anticipation -> fast strike -> short recovery; mining progress still comes from V49 rules.
+ const eased=swing?(mineP<.32?-.22*Math.sin((mineP/.32)*Math.PI/2):Math.sin(((mineP-.32)/.68)*Math.PI/2)):0;
+ const impact=swing?Math.pow(Math.max(0,Math.sin(mineP*Math.PI)),2):0;
  let ang,dx=0,dy=0;
- if(t.family==='pick'){ang=swing?(-1.15+mineP*1.75):(-.35+bob)}
- else if(t.family==='axe'){ang=swing?(-.95+mineP*1.5):(-.4+bob);dx=swing?mineP*2:0}
- else if(t.family==='shovel'){ang=swing?(-.25+Math.sin(mineP*Math.PI)*.5):(-.2+bob);dy=swing?Math.sin(mineP*Math.PI)*4:0}
- else{ang=swing?(-1.0+mineP*1.9):(-.55+bob)}
+ if(t.family==='pick'){ang=swing?(-1.22+mineP*1.92+eased):(-.35+bob);dy=impact*1.8}
+ else if(t.family==='axe'){ang=swing?(-1.02+mineP*1.72+eased):(-.4+bob);dx=swing?mineP*2.5:0;dy=impact*2}
+ else if(t.family==='hoe'){ang=swing?(-.76+mineP*1.72+eased):(-.3+bob);dx=swing?mineP*1.8:0}
+ else if(t.family==='shovel'){ang=swing?(-.35+Math.sin(mineP*Math.PI)*.68+eased):(-.2+bob);dy=swing?Math.sin(mineP*Math.PI)*4:0}
+ else{ang=swing?(-1.08+mineP*2.05+eased):(-.55+bob)}
  ctx.save();ctx.rotate(ang*face);ctx.scale(face,1);ctx.translate(dx,dy);ctx.imageSmoothingEnabled=false;
  const sc=t.family==='sword'?2.1:1.9;ctx.drawImage(sp.canvas,-8*sc,-12*sc,16*sc,16*sc);ctx.restore();
 }
@@ -1466,7 +1554,7 @@ function renderModal(which='bag',context=null){
   const intro=document.createElement('div');intro.className='enchant-hero';intro.innerHTML='<div class="enchant-glow">📚</div><div class="enchant-hero-copy"><b>✨</b><span>⚡　⚔️　🛡️</span></div>';body.appendChild(intro);
   const backToBook=document.createElement('button');backToBook.type='button';backToBook.className='guide-enchant-open';backToBook.textContent='📖 الرجوع إلى الكتاب';backToBook.onclick=()=>renderModal('guide');body.appendChild(backToBook);
   const px=Math.floor(player.x/TILE),py=Math.floor(player.y/TILE);let nearTable=false,shelfCount=0;for(let yy=py-4;yy<=py+4;yy++)for(let xx=px-4;xx<=px+4;xx++){if(tileAt(xx,yy)===ID.enchanting_table)nearTable=true;if(tileAt(xx,yy)===ID.bookshelf)shelfCount++}
-  const choices=[['efficiency','⚡ سرعة التعدين','pick1,pick2,pick_copper,pick3,pick4,pick5,axe1,axe2,axe_copper,axe3,axe4,shovel1,shovel2,shovel3,shovel4,shovel_copper'],['sharpness','⚔️ قوة الهجوم','sword1,sword2,sword_copper,sword3,sword4,axe1,axe2,axe_copper,axe3,axe4'],['durability','🛡️ متانة إضافية','pick1,pick2,pick_copper,pick3,pick4,pick5,axe1,axe2,axe_copper,axe3,axe4,sword1,sword2,sword_copper,sword3,sword4']];
+  const choices=[['efficiency','⚡ سرعة التعدين','pick1,pick2,pick_copper,pick3,pick4,pick5,axe1,axe2,axe_copper,axe3,axe4,shovel1,shovel2,shovel3,shovel4,shovel_copper,hoe1,hoe2,hoe_copper,hoe3,hoe4'],['sharpness','⚔️ قوة الهجوم','sword1,sword2,sword_copper,sword3,sword4,axe1,axe2,axe_copper,axe3,axe4'],['durability','🛡️ متانة إضافية','pick1,pick2,pick_copper,pick3,pick4,pick5,axe1,axe2,axe_copper,axe3,axe4,sword1,sword2,sword_copper,sword3,sword4']];
   choices.forEach(([id,label,valid])=>{const card=document.createElement('div');card.className='enchant-card';const btn=document.createElement('button');btn.className='enchant-action';btn.innerHTML='<span>✨</span><small>3 💎　5 ⭐</small>';const held=HOT[selected],lv=(enchantments[held]||{})[id]||0;const ok=nearTable&&held&&valid.split(',').includes(held)&&lv<3&&(items.lapis||0)>=3&&(player.xp||0)>=5;btn.disabled=!ok;card.innerHTML='<div class="enchant-card-icon">'+(id==='efficiency'?'⚡':id==='sharpness'?'⚔️':'🛡️')+'</div><b>'+label+'</b><small>✦ '+lv+'/3</small>'; btn.onclick=()=>{if(!nearTable||!held||!valid.split(',').includes(held)||lv>=3||(items.lapis||0)<3||(player.xp||0)<5){say('قف بجوار مكتبة التطوير واختر أداة مناسبة وتأكد من وجود 3 لازورد و5 خبرة');return}take('lapis',3);player.xp-=5;enchantments[held]=enchantments[held]||{};enchantments[held][id]=lv+1;save(false);sfx('enchant');say('✨ تم تطوير '+(ITEMS[held]?.n||held));renderModal('enchant')};card.appendChild(btn);body.appendChild(card)});
   const info=document.createElement('p');info.className='settings-note';info.textContent='رفوف الكتب القريبة تزيد مستوى المكتبة بصريًا وتجهز مساحة تطوير أفضل. الرفوف القريبة حاليًا: '+shelfCount+'. اختر الأداة من شريط الأدوات أولاً؛ الحد الأقصى لكل تطوير 3 مستويات.';body.appendChild(info);
  }else if(which==='bag'){
@@ -1493,7 +1581,7 @@ function renderModal(which='bag',context=null){
   const filters=document.createElement('div');filters.className='craft-filters';
   categories.forEach(([id,label])=>{const b=document.createElement('button');b.className='craft-filter'+(craftCategory===id?' active':'');b.textContent=label;b.onclick=()=>{craftCategory=id;renderModal('craft')};filters.appendChild(b)});body.appendChild(filters);
   const recipesGrid=document.createElement('div');recipesGrid.className='craft-grid';
-  const categoryOf=k=>ARMOR[k]?'armor':(['sword1','sword2','sword_copper','sword3','sword4','bow','arrow','shield'].includes(k)?'combat':(['pick1','pick2','pick_copper','pick3','pick4','pick5','axe1','axe2','axe_copper','axe3','axe4','shovel4','shovel_copper','hoe_copper','shovel1','shovel2','shovel3','bucket'].includes(k)?'tools':(['bread','apple','stew','cactus_fruit'].includes(k)?'food':'building')));
+  const categoryOf=k=>ARMOR[k]?'armor':(['sword1','sword2','sword_copper','sword3','sword4','bow','arrow','shield'].includes(k)?'combat':(['pick1','pick2','pick_copper','pick3','pick4','pick5','axe1','axe2','axe_copper','axe3','axe4','shovel4','shovel_copper','hoe_copper','hoe1','hoe2','hoe3','hoe4','shovel1','shovel2','shovel3','bucket'].includes(k)?'tools':(['bread','apple','stew','cactus_fruit'].includes(k)?'food':'building')));
   const labelMat=k=>ITEMS[k]?.n||k;
   const benchNearby=()=>{const px=Math.floor(player.x/TILE),py=Math.floor(player.y/TILE);for(let yy=py-7;yy<=py+7;yy++)for(let xx=px-7;xx<=px+7;xx++)if(Math.max(Math.abs(xx-px),Math.abs(yy-py))<=7&&tileAt(xx,yy)===ID.workbench)return true;return false};
   const simpleRecipes=new Set(['plank','stick','workbench','torch',...WOOD_SPECIES.map(w=>w+'_plank')]);
@@ -1605,7 +1693,7 @@ function draw(){
  else if(dusk){skyG.addColorStop(0,'#4a6a9a');skyG.addColorStop(.3,'#7aa0c8');skyG.addColorStop(.6,'#e8a06a');skyG.addColorStop(1,'#e0c8a0');}
  else {skyG.addColorStop(0,'#4fb6e0');skyG.addColorStop(.5,'#7ecae8');skyG.addColorStop(1,'#c4e9ef');}
  ctx.fillStyle=skyG;ctx.fillRect(0,0,vw,vh);
- // V47 atmospheric sky bloom: soft horizon light and subtle color depth across the day cycle.
+ // V48 atmospheric sky bloom: soft horizon light and subtle color depth across the day cycle.
  if(worldType==='classic'){
    const bloom=ctx.createRadialGradient(vw*.72,vh*.48,4,vw*.72,vh*.48,vw*.72);
    bloom.addColorStop(0,night?'rgba(93,132,190,.10)':dusk?'rgba(255,170,111,.24)':'rgba(255,244,202,.20)');
@@ -1702,16 +1790,18 @@ function draw(){
    ctx.fillStyle='#ffffff18';ctx.fillRect(px+1.5,py+1.5,TILE-3,TILE-3);
    if(mine.p>0&&mine.x===tg.x&&mine.y===tg.y){
      const pct=mine.p;
-     ctx.fillStyle='rgba(0,0,0,'+(pct*.55).toFixed(2)+')';ctx.fillRect(px,py,TILE,TILE);
-     // crack texture
-     ctx.strokeStyle='rgba(0,0,0,.85)';ctx.lineWidth=1.2;ctx.beginPath();
+     ctx.fillStyle='rgba(0,0,0,'+(pct*.42).toFixed(2)+')';ctx.fillRect(px,py,TILE,TILE);
+     const crackGlow=ctx.createLinearGradient(px,py,px+TILE,py+TILE);crackGlow.addColorStop(0,'rgba(255,255,255,.38)');crackGlow.addColorStop(1,'rgba(0,0,0,.65)');
+     // V50 layered crack texture
+     ctx.strokeStyle=crackGlow;ctx.lineWidth=1.6;ctx.beginPath();
      const cracks=Math.ceil(pct*10);
      for(let i=0;i<cracks;i++){
        const x1=px+(hsh(i,11,9)*TILE|0),y1=py+(hsh(i,12,9)*TILE|0),x2=px+(hsh(i,13,9)*TILE|0),y2=py+(hsh(i,14,9)*TILE|0);
        ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
      }ctx.stroke();
-     // progress ring corner
-     ctx.fillStyle='#ffcc66';ctx.fillRect(px,py+ TILE-4, TILE*pct,3);
+     ctx.strokeStyle='rgba(10,15,22,.82)';ctx.lineWidth=.8;ctx.stroke();
+     // clear progress strip
+     ctx.fillStyle='#101b28';ctx.fillRect(px,py+TILE-4,TILE,4);ctx.fillStyle='#ffcc66';ctx.fillRect(px,py+TILE-4,TILE*pct,3);ctx.fillStyle='#fff1b8';ctx.fillRect(px,py+TILE-4,TILE*pct,1);
    }
  }
  // particles
@@ -1792,26 +1882,26 @@ function draw(){
  // shadow
  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,player.h/2+6,10,4,0,0,Math.PI*2);ctx.fill();
  // legs
- ctx.fillStyle=equipment.legs?'#8e9baa':skin.pants; // trousers
+ ctx.fillStyle=equipment.legs?armorTint(equipment.legs):skin.pants; // V50 material-matched leggings
  ctx.fillRect(-8,8+wk,7,10-wk);ctx.fillRect(2,8-wk,7,10+wk);ctx.fillStyle='#ffffff22';ctx.fillRect(-7,9+wk,2,6);ctx.fillRect(3,9-wk,2,6);
- ctx.fillStyle=equipment.boots?'#596a7c':'#6b3a1f'; // boots
+ ctx.fillStyle=equipment.boots?armorTint(equipment.boots):'#6b3a1f'; // V50 material-matched boots
  ctx.fillRect(-8,18,8,5);ctx.fillRect(2,18,8,5);
  // body - tunic
- ctx.fillStyle=equipment.chest?'#aeb8c6':skin.shirt;ctx.fillRect(-10,-6,20,16);
- ctx.fillStyle=equipment.chest?'#e2e8f0':skin.shirt;ctx.fillRect(-10,-6,20,5);
+ ctx.fillStyle=equipment.chest?armorTint(equipment.chest):skin.shirt;ctx.fillRect(-10,-6,20,16);
+ ctx.fillStyle=equipment.chest?armorShine(equipment.chest):skin.shirt;ctx.fillRect(-10,-6,20,5);
  ctx.fillStyle='#1a2f4a';ctx.fillRect(-10,6,20,2);ctx.fillStyle='#d6ad69';ctx.fillRect(-2,-4,4,9);ctx.fillStyle='#ffffff33';ctx.fillRect(-8,-4,2,8);
  // arms
- ctx.fillStyle=equipment.chest?'#9aa8b8':skin.skin;
- ctx.fillRect(-13+wk*.3,-4,5,12+wk*.2);ctx.fillRect(8+wk*.3,-4,5,12-wk*.2);if(mineBtn||mineTouch||mineMouse||attackHeld){ctx.save();ctx.translate(face>0?10:-10,-2);ctx.rotate(-.55+Math.sin(performance.now()/75)*.5);ctx.fillStyle=equipment.chest?'#9aa8b8':skin.skin;ctx.fillRect(-2,-1,5,14);ctx.restore()}ctx.fillStyle='#ffffff22';ctx.fillRect(-12+wk*.3,-2,1,7);ctx.fillRect(10+wk*.3,-2,1,7);
+ ctx.fillStyle=equipment.chest?armorTint(equipment.chest):skin.skin;
+ ctx.fillRect(-13+wk*.3,-4,5,12+wk*.2);ctx.fillRect(8+wk*.3,-4,5,12-wk*.2);if(mineBtn||mineTouch||mineMouse||attackHeld){ctx.save();ctx.translate(face>0?10:-10,-2);ctx.rotate(-.55+Math.sin(performance.now()/75)*.5);ctx.fillStyle=equipment.chest?armorTint(equipment.chest):skin.skin;ctx.fillRect(-2,-1,5,14);ctx.restore()}ctx.fillStyle='#ffffff22';ctx.fillRect(-12+wk*.3,-2,1,7);ctx.fillRect(10+wk*.3,-2,1,7);
  // head
- ctx.fillStyle=equipment.helmet?'#b5c0ce':skin.skin;ctx.fillRect(-8,-20,16,14);
+ ctx.fillStyle=equipment.helmet?armorTint(equipment.helmet):skin.skin;ctx.fillRect(-8,-20,16,14);
  // hair / helmet
- if(equipment.helmet){ctx.fillStyle='#9aa9ba';ctx.fillRect(-10,-24,20,10);ctx.fillStyle='#e2e9f0';ctx.fillRect(-8,-24,16,3);ctx.fillStyle='#526174';ctx.fillRect(-10,-16,20,3)}else{ctx.fillStyle=skin.hair;ctx.fillRect(-9,-22,18,6);ctx.fillStyle=skin.hair;ctx.fillRect(-9,-22,18,2)}
+ if(equipment.helmet){ctx.fillStyle=armorTint(equipment.helmet);ctx.fillRect(-10,-24,20,10);ctx.fillStyle=armorShine(equipment.helmet);ctx.fillRect(-8,-24,16,3);ctx.fillStyle=armorShade(equipment.helmet);ctx.fillRect(-10,-16,20,3);ctx.fillStyle='#ffffff55';ctx.fillRect(-7,-21,3,4)}else{ctx.fillStyle=skin.hair;ctx.fillRect(-9,-22,18,6);ctx.fillStyle=skin.hair;ctx.fillRect(-9,-22,18,2)}
  // face
  ctx.fillStyle='#1a120a';ctx.fillRect(face>0?2:-4,-14,3,3);
  ctx.fillStyle='#fff';ctx.fillRect(face>0?3:-3,-13,1,1);
  // Purpose-built silhouettes: pickaxe, axe, shovel and sword no longer share one generic sprite.
- const held=HOT[selected];if(held&&items[held]>0&&/^(pick|axe|shovel|sword|bow)/.test(held)){ctx.save();ctx.translate(face>0?12:-12,1);drawHeldTool(ctx,held,face,run,mine.p);ctx.restore()}
+ const held=HOT[selected];if(held&&items[held]>0&&/^(pick|axe|shovel|sword|hoe|bow)/.test(held)){ctx.save();ctx.translate(face>0?12:-12,1);drawHeldTool(ctx,held,face,run,v49SwingP());ctx.restore()}
  ctx.restore();
  // ===== REMOTE PLAYERS (Multiplayer) =====
  for(const [pid,rp] of netPlayers){if(pid===netId)continue;const rx=rp.cx-ox,ry=rp.cy-oy;if(rx<-70||rx>vw+70||ry<-90||ry>vh+90)continue;const sk=SKINS[rp.skin]||SKINS[0];const rw=rp.anim?Math.sin(performance.now()/90)*4:0;ctx.save();ctx.translate(rx,ry);if((rp.face||1)<0)ctx.scale(-1,1);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,21,10,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=sk.pants;ctx.fillRect(-8,8+rw,7,10-rw);ctx.fillRect(2,8-rw,7,10+rw);ctx.fillStyle=sk.shirt;ctx.fillRect(-10,-6,20,16);ctx.fillStyle=sk.skin;ctx.fillRect(-13+rw*.3,-4,5,12);ctx.fillRect(8+rw*.3,-4,5,12);ctx.fillRect(-8,-20,16,14);ctx.fillStyle=sk.hair;ctx.fillRect(-9,-22,18,6);ctx.fillStyle='#1a120a';ctx.fillRect(2,-14,3,3);ctx.restore();ctx.font='bold 12px Tajawal';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#000a';ctx.lineWidth=3;ctx.strokeText(rp.name||'لاعب',rx,ry-34);ctx.fillText(rp.name||'لاعب',rx,ry-34);ctx.textAlign='start'}
@@ -1979,11 +2069,10 @@ damageFlash=Math.max(0,damageFlash-dt);
 }
 function attack(){
  if(attackCooldown>0)return;attackCooldown=.42;sfx('attack');
- const ranged=items.bow>0&&(items.arrow||0)>0;let best=null,bd=ranged?230:72;
+ const held=v49HeldKey(HOT[selected],items),ranged=held==='bow'&&(items.arrow||0)>0;let best=null,bd=ranged?230:72;
  for(const m of mobs){if(m.tamed)continue;const dx=m.x-player.x,d=Math.hypot(dx,m.y-player.y);if(d<bd&&dx*player.face>-10){best=m;bd=d}}
- if(best){if((best.type==='wolf'||best.type==='bear')&&!best.tamed)best.angry=14;if(best.type==='ender_dragon'&&story.dragon.crystals>0){say('البلورات تحمي التنين! دمر البلورات أولاً');return}if(ranged){take('arrow');best.hp-=18;best.knockbackX=(best.knockbackX||0)+player.face*190;best.hitFlash=.14;consumeDurability('bow',1)}else{const weaponKey=['sword4','sword3','sword_copper','sword2','sword1','axe4','axe3','axe_copper','axe2','axe1','pick5','pick4','pick3','pick_copper','pick2','pick1'].find(k=>(items[k]||0)>0&&(durability[k]??maxDurability(k))>0);
- const weaponDamage={sword1:8,sword2:12,sword_copper:15,sword3:20,sword4:28,axe1:6,axe2:9,axe_copper:11,axe3:14,axe4:19,pick1:3,pick2:5,pick_copper:7,pick3:8,pick4:12,pick5:16};
- const weapon=(weaponDamage[weaponKey]||1)+(((enchantments[weaponKey]||{}).sharpness||0)*3);best.hp-=weapon;best.knockbackX=(best.knockbackX||0)+player.face*250;best.hitFlash=.14;if(weaponKey)consumeDurability(weaponKey,1)}if(best.type==='enderman'&&best.hp>0){best.x+=(Math.random()<.5?-1:1)*TILE*6;best.teleportCd=5;spawnParticles(Math.floor(best.x/TILE),Math.floor(best.y/TILE),'#9b69e8',14)}if(best.type==='ender_dragon'){story.dragon.hp=Math.max(0,best.hp);story.dragon.phase=story.dragon.hp>800?1:story.dragon.hp>300?2:3;storySave()}spawnParticles(Math.floor(best.x/TILE),Math.floor(best.y/TILE),'#ff6b6b',7);say(ranged?'🎯 إصابة بالسهم!':'⚔️ ضربة!')}
+ if(best){if((best.type==='wolf'||best.type==='bear')&&!best.tamed)best.angry=14;if(best.type==='ender_dragon'&&story.dragon.crystals>0){say('البلورات تحمي التنين! دمر البلورات أولاً');return}let dealt,kx;if(ranged){take('arrow');dealt=V49_BOW_DAMAGE;kx=190;consumeDurability('bow',1)}else{dealt=v49MeleeDamage(held,enchantments);kx=250;if(V49_TOOLS[held])consumeDurability(held,1)}
+ best.hp-=dealt;best.knockbackX=(best.knockbackX||0)+player.face*kx;best.hitFlash=.14;if(netConnected&&net&&best.id)sendMsg({t:'mob:hit',id:best.id,dmg:dealt,kx:player.face*kx});if(best.type==='enderman'&&best.hp>0){best.x+=(Math.random()<.5?-1:1)*TILE*6;best.teleportCd=5;spawnParticles(Math.floor(best.x/TILE),Math.floor(best.y/TILE),'#9b69e8',14)}if(best.type==='ender_dragon'){story.dragon.hp=Math.max(0,best.hp);story.dragon.phase=story.dragon.hp>800?1:story.dragon.hp>300?2:3;storySave()}spawnParticles(Math.floor(best.x/TILE),Math.floor(best.y/TILE),'#ff6b6b',7);say(ranged?'🎯 إصابة بالسهم!':held==='bow'?'🏹 لا توجد سهام — ضربة باليد':'⚔️ ضربة!')}
  else say('لا يوجد كائن في مدى الهجوم');
 }
 function eatFood(){const foods=[['golden_apple',65],['cooked_chicken',38],['cooked',35],['stew',42],['bread',24],['apple',18],['cactus_fruit',12],['potato',8]];for(const [k,v] of foods){if((items[k]||0)>0){take(k);player.food=Math.min(100,player.food+v);sfx('eat');say('تناولت '+ITEMS[k].n);return}}if(items.wbucket){take('wbucket');add('bucket');player.thirst=100;say('شربت الماء')}else say('لا يوجد طعام أو ماء في الحقيبة')}
@@ -2087,7 +2176,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)sa
 
 
 /* ============ 12.5) MULTIPLAYER ONLINE (WebSocket) ============ */
-let net=null,netId=null,netWorld=null,netConnected=false,reconnectTries=0,netStateClock=0,netMobClock=0,netInvClock=0,mobSeq=0,remoteMobClock=0;
+let net=null,netId=null,netWorld=null,netConnected=false,reconnectTries=0,netStateClock=0,netMobClock=0,netInvClock=0,netWorldDataClock=0,mobSeq=0,remoteMobClock=0;
 let netPlayers=new Map(),remoteMobs=new Map();
 let mpServerUrl=localStorage.getItem('mp_server_url')||((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');
 if(location.host&&/^(wss?:\/\/)?[^/]+:8080$/i.test(mpServerUrl.replace(/^wss?:\/\//i,''))&&mpServerUrl.replace(/^wss?:\/\//i,'').split(':')[0]===location.hostname){mpServerUrl=(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws';localStorage.setItem('mp_server_url',mpServerUrl);}
@@ -2106,33 +2195,98 @@ function connectToServer(worldId){
  net=ws;say('⏳ جارٍ الاتصال بالسيرفر...');
  ws.onopen=()=>{sendMsg({t:'join',world:worldId,name,guestId})};
  ws.onerror=()=>{say('❌ تعذر الوصول إلى الخادم — تأكد أن الخادم يعمل وأن العنوان صحيح')};
- ws.onclose=()=>{if(net!==ws)return;if(netConnected){netConnected=false;$('plistbtn').style.display='none';$('chatToggle').style.display='none';$('chatPanel').style.display='none';say('🔌 انقطع الاتصال بالسيرفر');if(playing&&reconnectTries<6){reconnectTries++;const w=netWorld||worldId;setTimeout(()=>{if(!netConnected&&playing)connectToServer(w)},1500*reconnectTries)}}};
+ ws.onclose=()=>{if(net!==ws)return;if(netConnected){netConnected=false;if($('socialTools'))$('socialTools').style.display='none';$('plistbtn').style.display='none';$('chatToggle').style.display='none';$('chatPanel').style.display='none';say('🔌 انقطع الاتصال بالسيرفر');if(playing&&reconnectTries<6){reconnectTries++;const w=netWorld||worldId;setTimeout(()=>{if(!netConnected&&playing)connectToServer(w)},1500*reconnectTries)}}};
  ws.onmessage=onNetMessage;
 }
 function addChatLine(name,text,system=false){const box=$('chatMessages');if(!box)return;const row=document.createElement('div');row.className=system?'chat-line chat-system':'chat-line';if(system)row.textContent=text;else{const who=document.createElement('b');who.textContent=(name||'لاعب')+': ';row.append(who,document.createTextNode(text||''));}box.appendChild(row);while(box.children.length>60)box.removeChild(box.firstChild);box.scrollTop=box.scrollHeight}
 function setChatVisible(force){const panel=$('chatPanel');if(!panel)return;const show=typeof force==='boolean'?force:panel.style.display!=='flex';panel.style.display=show?'flex':'none';if(show)$('chatInput').focus()}
 $('chatToggle').onclick=()=>setChatVisible();$('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('chatInput'),text=(input.value||'').trim();if(!text||!netConnected)return;sendMsg({t:'chat',text});input.value='';});
+
+/* V48: persistent lobby spawn, named homes, iron-funded tribes and store. */
+let currentTribe=null,knownTribes=[];
+function v48InitToolbar(){
+ const show=$('socialTools');if(show)show.style.display=netConnected?'flex':'none';
+}
+function v48Ask(text,placeholder=''){const v=prompt(text,placeholder);return v===null?'':String(v).trim();}
+function v48CreateTribe(){
+ if(!netConnected)return say('اتصل بالردهة أولاً');
+ if(currentTribe)return say('أنت عضو في قبيلة بالفعل');
+ const name=v48Ask('اكتب اسم القبيلة (3 إلى 20 حرفًا):');if(!name)return;
+ sendMsg({t:'inv',items,equipment});sendMsg({t:'tribe:create',name});
+}
+function v48Shop(){
+ const choice=prompt('🛒 متجر الردهة\\n\\n1 - إنشاء قبيلة مقابل 2 سبيكة حديد\\n\\nاكتب رقم المنتج:','1');
+ if(choice==='1')v48CreateTribe();
+}
+function v48TribeMenu(){
+ if(!netConnected)return say('اتصل بالردهة أولاً');
+ if(!currentTribe){return v48Shop();}
+ const members=currentTribe.members||[];
+ let details='🏰 قبيلة '+currentTribe.name+'\\nالأعضاء: '+members.length+'/20\\n\\n';
+ members.forEach((m,i)=>details+=(i+1)+'. '+m.name+' — '+(m.role==='leader'?'قائد':m.role==='officer'?'مساعد':'عضو')+'\\n');
+ const actions=currentTribe.leader===guestId?'\\n1 دعوة لاعب\\n2 ترقية/خفض رتبة عضو\\n3 طرد عضو\\n4 نقل القيادة\\n5 حل القبيلة':'\\n1 دعوة لاعب\\n2 مغادرة القبيلة';
+ const choice=prompt(details+actions+'\\n\\nاكتب رقم العملية:');
+ if(!choice)return;
+ if(choice==='1'){const playerName=v48Ask('اكتب اسم اللاعب المتصل في نفس الردهة:');if(playerName)sendMsg({t:'tribe:invite',player:playerName});}
+ else if(choice==='2'&&currentTribe.leader===guestId){const n=Number(v48Ask('رقم العضو لتغيير رتبته:'));const m=members[n-1];if(m&&m.accountId!==guestId)sendMsg({t:'tribe:role',accountId:m.accountId,role:m.role==='officer'?'member':'officer'});}
+ else if(choice==='3'&&currentTribe.leader===guestId){const n=Number(v48Ask('رقم العضو المراد طرده:'));const m=members[n-1];if(m&&m.accountId!==guestId&&confirm('تأكيد طرد '+m.name+'؟'))sendMsg({t:'tribe:kick',accountId:m.accountId});}
+ else if(choice==='4'&&currentTribe.leader===guestId){const n=Number(v48Ask('رقم العضو الذي ستنقل له القيادة:'));const m=members[n-1];if(m&&m.accountId!==guestId&&confirm('نقل القيادة إلى '+m.name+'؟'))sendMsg({t:'tribe:transfer',accountId:m.accountId});}
+ else if(choice==='5'&&currentTribe.leader===guestId){if(confirm('حل القبيلة نهائيًا؟'))sendMsg({t:'tribe:disband'});}
+ else if(choice==='2'&&currentTribe.leader!==guestId){if(confirm('مغادرة القبيلة؟'))sendMsg({t:'tribe:leave'});}
+}
+function v48HomeMenu(){
+ if(!netConnected)return say('اتصل بالردهة أولاً');
+ const choice=prompt('📍 نظام المواقع\\n\\n1 - حفظ موقعي الحالي\\n2 - الانتقال إلى موقع محفوظ\\n3 - عرض مواقعي','1');
+ if(choice==='1'){const name=v48Ask('اسم الموقع (حتى 24 حرفًا):');if(name)sendMsg({t:'home:set',name,x:Math.round(player.x),y:Math.round(player.y)});}
+ else if(choice==='2'){const name=v48Ask('اكتب اسم الموقع المحفوظ كما هو:');if(name)sendMsg({t:'teleport:home',name});}
+ else if(choice==='3')sendMsg({t:'home:list'});
+}
+$('spawnTeleport').onclick=()=>{if(netConnected)sendMsg({t:'teleport:spawn'});else say('الميزة متاحة داخل السيرفر فقط')};
+$('homeTools').onclick=v48HomeMenu;
+$('shopTools').onclick=v48Shop;
+$('tribeTools').onclick=v48TribeMenu;
+
 function onNetMessage(ev){let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
  switch(msg.t){
   case 'welcome':{
    reconnectTries=0;netId=msg.id;netWorld=msg.world;netConnected=true;
    newWorld(msg.seed,msg.type);
    for(const cx in (msg.edits||{}))edits[cx]=msg.edits[cx];
-   doorData=msg.doors||{};day=msg.time||DAY_LEN/3;weather=msg.weather||'clear';
-   items=(msg.inv&&msg.inv.items)||{};equipment=Object.assign({helmet:null,chest:null,legs:null,boots:null,shield:null},(msg.inv&&msg.inv.equipment)||{});durability={};
+   doorData=msg.doors||{};crops=msg.crops||{};chestData=msg.chestData||{};furnaceData=msg.furnaceData||{};day=msg.time||DAY_LEN/3;weather=msg.weather||'clear';
+   items=(msg.inv&&msg.inv.items)||{};currentTribe=msg.tribe||null;knownTribes=msg.tribes||[];equipment=Object.assign({helmet:null,chest:null,legs:null,boots:null,shield:null},(msg.inv&&msg.inv.equipment)||{});durability={};
    if(msg.kit)for(const k in msg.kit)items[k]=(items[k]||0)+msg.kit[k];
-   spawn();unstick();
+   spawn();
+   const savedPos=(msg.inv&&msg.inv.position)||msg.spawn;
+   if(savedPos&&Number.isFinite(+savedPos.x)&&Number.isFinite(+savedPos.y)){player.x=+savedPos.x;player.y=+savedPos.y;player.vx=player.vy=0;primeWorldAroundPlayer(3);unstick();}
+   else sendMsg({t:'position:init',x:Math.round(player.x),y:Math.round(player.y)});
+   unstick();v48InitToolbar();
    netPlayers.clear();(msg.players||[]).forEach(p=>netPlayers.set(p.id,{name:p.name,skin:p.skin|0,face:1,cx:p.x,cy:p.y,tx:p.x,ty:p.y,anim:0}));
    refreshPlist();$('plistbtn').style.display='';$('chatToggle').style.display='block';startGame();say('🌐 متصل الآن بسيرفر '+msg.worldName);
    break}
   case 'info':updateServerList(msg.worlds);break;
+  case 'tribes:data':knownTribes=msg.tribes||[];currentTribe=knownTribes.find(t=>t.members.some(m=>m.accountId===guestId))||null;break;
+  case 'tribe:invite':if(msg.tribe&&confirm('دعوة للانضمام إلى قبيلة '+msg.tribe.name+' من '+msg.tribe.inviter+'؟'))sendMsg({t:'tribe:accept',id:msg.tribe.id});break;
+  case 'tribe:result':
+   if(msg.items){items=msg.items;renderHot();sendMsg({t:'inv',items,equipment});}
+   if(msg.tribe)currentTribe=msg.tribe;
+   if(msg.ok&&msg.tribe)currentTribe=msg.tribe;
+   say(msg.reason||(msg.ok?'تم تنفيذ العملية':'تعذر تنفيذ العملية'));
+   break;
+  case 'home:result':say(msg.ok?'تم حفظ الموقع: '+msg.name:(msg.reason||'تعذر حفظ الموقع'));break;
+  case 'home:list':{const homes=msg.homes||{};const names=Object.keys(homes);alert(names.length?'📍 مواقعك المحفوظة:\n'+names.map((n,i)=>(i+1)+'. '+n).join('\n'):'لا توجد مواقع محفوظة بعد');break}
+  case 'teleport:result':
+   if(msg.ok){player.x=msg.x;player.y=msg.y;player.vx=player.vy=0;primeWorldAroundPlayer(3);unstick();sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:0});say(msg.kind==='spawn'?'تم الانتقال إلى سبون الردهة':'تم الانتقال إلى الموقع المحفوظ');}
+   else say(msg.reason||'تعذر الانتقال');break;
   case 'player:join':if(msg.id!==netId){netPlayers.set(msg.id,{name:msg.name,skin:msg.skin|0,face:1,cx:player.x,cy:player.y,tx:player.x,ty:player.y,anim:0});refreshPlist();say('👋 انضم إلى السيرفر: '+msg.name)}break;
   case 'player:leave':netPlayers.delete(msg.id);refreshPlist();say('👋 غادر السيرفر: '+(msg.name||''));break;
   case 'state':{const p=netPlayers.get(msg.id);if(p){p.tx=msg.x;p.ty=msg.y;p.face=msg.face;p.skin=msg.skin|0;p.anim=msg.anim}break}
   case 'block':{applyingRemote=true;setTile(msg.x,msg.y,msg.tile);applyingRemote=false;break}
   case 'door':{const k=msg.x+','+msg.y;doorData[k]=doorData[k]||{};doorData[k].open=!!msg.open;sfx('place');break}
+  case 'world:sync':crops=msg.crops||{};chestData=msg.chestData||{};furnaceData=msg.furnaceData||{};break
   case 'mob:spawn':{if(!msg.mob||typeof msg.mob.id!=='string')break;if(mobs.some(mm=>mm.id===msg.mob.id))break;const hostile=['zombie','slime','skeleton','spider','creeper','enderman','blaze','piglin','wither_skeleton','magma_cube','ghast','shulker'].includes(msg.mob.type);const sx=Number.isFinite(+msg.mob.x)?+msg.mob.x:player.x,sy=Number.isFinite(+msg.mob.y)?+msg.mob.y:player.y; if(Math.abs(sx-player.x)>TILE*80||Math.abs(sy-player.y)>TILE*40)break;mobs.push({id:msg.mob.id,type:msg.mob.type,x:sx,y:sy,vx:0,vy:0,face:1,hp:hostile?24:12,maxHp:hostile?24:12,hostile,age:0,attack:0,remote:true,profession:msg.mob.profession});break}
   case 'mob:death':{const ix=mobs.findIndex(mm=>mm.id===msg.id);if(ix>=0)mobs.splice(ix,1);break}
+  // V49: damage dealt by another player is applied to this client's copy of the mob. hp never drops below 1 here, so only the attacker who lands the killing blow gets the loot.
+  case 'mob:hit':{const mh=mobs.find(mm=>mm.id===msg.id);if(mh){const d=Math.min(60,Math.max(0,+msg.dmg||0));mh.hp=Math.max(1,mh.hp-d);mh.knockbackX=(mh.knockbackX||0)+(Math.max(-400,Math.min(400,+msg.kx||0)));mh.hitFlash=.14}break}
   case 'mobs':{(msg.list||[]).forEach(sm=>{if(sm&&typeof sm.id==='string'&&netId&&!sm.id.startsWith(netId))remoteMobs.set(sm.id,sm)});break}
   case 'time':day=msg.day;if(msg.message)addChatLine('',msg.message,true);break;
   case 'weather':weather=msg.weather||'clear';addChatLine('',msg.message||('تغير الطقس إلى '+weather),true);break;
@@ -2153,6 +2307,7 @@ function netTick(dt){
  netStateClock+=dt;if(netStateClock>.1){netStateClock=0;sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:(Math.abs(player.vx)>25&&Math.abs(player.vy)<520)?1:0})}
  netMobClock+=dt;if(netMobClock>.34){netMobClock=0;sendMsg({t:'mobs',list:mobs.filter(m=>m.id&&netId&&m.id.startsWith(netId)).map(m=>({id:m.id,type:m.type,x:Math.round(m.x),y:Math.round(m.y),face:m.face,hp:m.hp}))})}
  netInvClock+=dt;if(netInvClock>45){netInvClock=0;sendMsg({t:'inv',items,equipment})}
+ netWorldDataClock+=dt;if(netWorldDataClock>12){netWorldDataClock=0;const data={t:'world:sync',crops,chestData,furnaceData};try{if(JSON.stringify(data).length<26000)sendMsg(data)}catch(_){}}
 }
 /* --- Server browser (live status) --- */
 function markServers(txt,on){document.querySelectorAll('#serverList [data-st]').forEach(el=>{el.textContent=txt;el.className='s-status '+(on?'on':'off')})}
@@ -2173,7 +2328,7 @@ $('serverHealthRefresh').addEventListener('click',refreshServerHealth);
 $('mpSaveUrl').onclick=()=>{const v=$('mpServerUrl').value.trim();if(!v)return say('اكتب عنوان الخادم أولاً');localStorage.setItem('mp_server_url',v);mpServerUrl=v;say('✅ تم حفظ عنوان الخادم')};
 $('plistbtn').onclick=()=>{if(netConnected)renderModal('plist')};
 setInterval(()=>{if(!$('menuServers').hidden){refreshServers($('lobbySearch')?.value||'');refreshServerHealth()}},20000);
-addEventListener('pagehide',()=>{if(netConnected)sendMsg({t:'inv',items,equipment})});
+addEventListener('pagehide',()=>{if(netConnected){sendMsg({t:'inv',items,equipment});sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:0});sendMsg({t:'world:sync',crops,chestData,furnaceData})}});
 
 
 /* ============ V19 FULL ENDGAME SYSTEM (houses intentionally deferred) ============ */

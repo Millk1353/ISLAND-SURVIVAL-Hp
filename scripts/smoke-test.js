@@ -61,7 +61,7 @@ async function wsJoin(guestId, lobby='001', invite='') {
  try {
   startServer();
   let health=await waitReady();
-  if(!health.data.ok||health.data.version!=='47.0.0')throw Error('health endpoint failed');
+  if(!health.data.ok||health.data.version!=='50.0.0')throw Error('health endpoint failed');
   const guestIds=[0,1,2].map(()=>('guest_'+crypto.randomBytes(12).toString('hex')));
   for (const route of ['/api/login','/api/register','/api/logout']) {
     const oldAuth=await request(route,'POST',{username:'nope',password:'nope'});
@@ -76,10 +76,32 @@ async function wsJoin(guestId, lobby='001', invite='') {
   if(p1.welcome.lobbyId!=='001'||p2.welcome.lobbyId!=='001')throw Error('first two players did not enter lobby 001');
   const p3=await wsJoin(guestIds[2],'001');
   if(p3.welcome.lobbyId!=='002')throw Error('full lobby did not redirect player to lobby 002: '+p3.welcome.lobbyId);
+  // Each lobby has an independent persistent world and spawn point.
+  p3.send({t:'state',x:3200,y:640,face:1,skin:0});p3.send({t:'position:init',x:3200,y:640});
+  p3.send({t:'block',x:100,y:20,tile:1});
   const p1Reconnected=await wsJoin(guestIds[0],'001');
   if(p1Reconnected.welcome.lobbyId!=='001')throw Error('reconnecting guest did not reclaim its existing lobby slot');
   const afterReconnect=await request('/api/lobbies');
   if(afterReconnect.data.lobbies.find(l=>l.id==='001')?.players!==2)throw Error('duplicate guest reconnect left a stale player slot');
+  p1Reconnected.send({t:'inv',items:{iron_ingot:2},equipment:{}});
+  p1Reconnected.send({t:'tribe:create',name:'اختبار القبيلة'});
+  await wait(120);
+  if(!p1Reconnected.messages.some(m=>m.t==='tribe:result'&&m.ok&&m.tribe?.name==='اختبار القبيلة'))throw Error('iron-funded tribe creation failed');
+  const createdTribe=p1Reconnected.messages.find(m=>m.t==='tribe:result'&&m.tribe)?.tribe;
+  p1Reconnected.send({t:'tribe:invite',player:p2.welcome.name});
+  await wait(100);
+  const invitation=p2.messages.find(m=>m.t==='tribe:invite');
+  if(!invitation)throw Error('tribe invitation was not delivered to the online player');
+  p2.send({t:'tribe:accept',id:invitation.tribe.id});
+  await wait(100);
+  if(!p2.messages.some(m=>m.t==='tribe:result'&&m.ok&&m.tribe?.name==='اختبار القبيلة'))throw Error('tribe invitation acceptance failed');
+  p1Reconnected.send({t:'home:set',name:'بيتي',x:1234,y:567});
+  await wait(80);
+  p1Reconnected.send({t:'teleport:home',name:'بيتي'});
+  await wait(80);
+  if(!p1Reconnected.messages.some(m=>m.t==='teleport:result'&&m.ok&&m.x===1234&&m.y===567))throw Error('saved-home teleport failed');
+  p1Reconnected.send({t:'position:init',x:444,y:555});
+  p1Reconnected.send({t:'world:sync',crops:{'8,9':{x:8,y:9,soilX:8,soilY:10,kind:'wheat',at:12,stage:2}},chestData:{'5,6':{iron_ingot:3}},furnaceData:{'7,8':{raw:2,fuel:4,cooked:1,progress:2,running:true,queue:[],outputs:{iron_ingot:1}}}});
   const privateCreate=await request('/api/admin/lobbies','POST',{name:'private-test',private:true},{'x-admin-key':'test-admin-secret'});
   if(privateCreate.status!==201||!privateCreate.data.inviteCode)throw Error('private lobby creation did not return a private invite code');
   let denied=false;try{await wsJoin('guest_'+crypto.randomBytes(12).toString('hex'),privateCreate.data.lobby.id,'wrong-code')}catch(e){denied=/دعوة|رمز/.test(e.message)}
@@ -91,12 +113,29 @@ async function wsJoin(guestId, lobby='001', invite='') {
   p1Reconnected.send({t:'block',x:0,y:0,tile:1});
   await wait(150);
   if(!p2.messages.some(m=>m.t==='block'&&m.x===0&&m.y===0&&m.tile===1))throw Error('block event did not sync to the second player');
+  // V49: damage dealt to a mob by one player is relayed to the others; absurd damage values are dropped.
+  p1Reconnected.send({t:'mob:hit',id:'g1-7',dmg:12,kx:250});
+  p1Reconnected.send({t:'mob:hit',id:'g1-8',dmg:999,kx:0});
+  p1Reconnected.send({t:'mob:hit',id:'g1-9',dmg:-5,kx:0});
+  await wait(150);
+  const mobHits=p2.messages.filter(m=>m.t==='mob:hit');
+  if(mobHits.length!==1||mobHits[0].id!=='g1-7'||mobHits[0].dmg!==12||mobHits[0].kx!==250)throw Error('mob:hit relay failed or accepted invalid damage: '+JSON.stringify(mobHits));
   p2.socket.end();await wait(80);
   const lateJoin=await wsJoin('guest_'+crypto.randomBytes(12).toString('hex'),'001');
   if(!lateJoin.welcome.edits||!lateJoin.welcome.edits['0']||lateJoin.welcome.edits['0']['0']!==1)throw Error('new player did not receive the current world snapshot');
+  if(lateJoin.welcome.crops?.['8,9']?.stage!==2||lateJoin.welcome.chestData?.['5,6']?.iron_ingot!==3)throw Error('late joiner did not receive crop/chest world data');
   await wait(1050);
   const worldFile=JSON.parse(fs.readFileSync(path.join(dataDir,'worlds.json'),'utf8'));
   if(!worldFile['lobby:001']||worldFile['lobby:001'].edits['0']['0']!==1)throw Error('debounced world autosave did not persist the block edit');
+  if(worldFile['lobby:001'].spawn?.x!==444)throw Error('lobby spawn point was not persisted');
+  if(worldFile['lobby:001'].crops?.['8,9']?.stage!==2||worldFile['lobby:001'].chestData?.['5,6']?.iron_ingot!==3)throw Error('crop or chest contents were not persisted');
+  if(worldFile['lobby:001'].furnaceData?.['7,8']?.fuel!==4)throw Error('furnace state was not persisted');
+  if(worldFile['lobby:002']?.edits?.['3']?.['644']!==1)throw Error('lobby 002 edits were not isolated and persisted');
+  const playerFile=JSON.parse(fs.readFileSync(path.join(dataDir,'players.json'),'utf8'));
+  const profile=playerFile['lobby:001'][guestIds[0]];
+  if(!profile?.homes?.['بيتي']||profile.homes['بيتي'].x!==1234)throw Error('saved home was not persisted');
+  const savedTribe=Object.values(worldFile['lobby:001'].tribes||{}).find(t=>t.name==='اختبار القبيلة');
+  if(!savedTribe||Object.keys(savedTribe.members||{}).length!==2)throw Error('tribe registry or membership was not persisted');
   p1.socket.end();p1Reconnected.socket.end();p3.socket.end();privateGuest.socket.end();lateJoin.socket.end();
   if(!fs.existsSync(path.join(dataDir,'lobbies.json')))throw Error('lobby persistence file missing');
   await stopServer();
@@ -104,10 +143,12 @@ async function wsJoin(guestId, lobby='001', invite='') {
   const guestAfterRestart=await wsJoin(guestIds[0],'001');
   if(guestAfterRestart.welcome.accountId!==guestIds[0])throw Error('guest identity did not survive server restart');
   if(!guestAfterRestart.welcome.edits||!guestAfterRestart.welcome.edits['0']||guestAfterRestart.welcome.edits['0']['0']!==1)throw Error('world block snapshot did not survive restart for a newly joining player');
+  if(!guestAfterRestart.welcome.tribe||guestAfterRestart.welcome.tribe.name!=='اختبار القبيلة')throw Error('tribe membership did not survive restart');
+  if(guestAfterRestart.welcome.inv?.homes?.['بيتي']?.x!==1234)throw Error('saved home did not survive restart');
   guestAfterRestart.socket.end();
   list=await request('/api/lobbies');
   if(!list.data.lobbies.some(l=>l.id==='002'))throw Error('dynamic lobby did not survive server restart');
-  console.log('V47 integration tests passed: health, guest WebSocket join, lobby routing, live block sync, late-join world snapshot, debounced world autosave, private invite validation, duplicate-session replacement, and persistence after restart.');
+  console.log('V50 integration tests passed: health, mob:hit damage relay, lobby isolation, block/world-data sync, spawn/home persistence, tribe creation/invites/membership, private invites, late-join snapshots, and restart recovery.');
  } catch(e) { console.error(e.message); console.error(logs); process.exitCode=1; }
  finally { await stopServer(); fs.rmSync(dataDir,{recursive:true,force:true}); }
 })();
