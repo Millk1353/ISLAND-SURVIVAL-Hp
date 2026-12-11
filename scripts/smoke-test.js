@@ -61,9 +61,6 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
  try {
   startServer();
   let health=await waitReady();
-<<<<<<< HEAD
-  if(!health.data.ok||health.data.version!=='50.0.0')throw Error('health endpoint failed');
-=======
   if(!health.data.ok||health.data.version!=='53.0.0'||!health.data.persistentStorageConfigured)throw Error('health endpoint or persistent storage indicator failed');
   const registered=await request('/api/auth/register','POST',{name:'حساب_اختبار',password:'strong-pass-52'});
   if(registered.status!==201||!registered.data.token||registered.data.account?.name!=='حساب_اختبار')throw Error('account registration failed: '+JSON.stringify(registered.data));
@@ -75,7 +72,6 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
   if(login.status!==200||!login.data.token)throw Error('account login failed');authToken=login.data.token;
   const invalidLogin=await request('/api/auth/login','POST',{name:'حساب_اختبار',password:'wrong-password'});
   if(invalidLogin.status!==401)throw Error('invalid password was accepted');
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   const guestIds=[0,1,2].map(()=>('guest_'+crypto.randomBytes(12).toString('hex')));
   for (const route of ['/api/login','/api/register','/api/logout']) {
     const oldAuth=await request(route,'POST',{username:'nope',password:'nope'});
@@ -100,10 +96,7 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
   if(afterReconnect.data.lobbies.find(l=>l.id==='001')?.players!==2)throw Error('duplicate guest reconnect left a stale player slot');
   p1Reconnected.send({t:'inv',items:{iron_ingot:2},equipment:{}});
   p1Reconnected.send({t:'tribe:create',name:'اختبار القبيلة'});
-<<<<<<< HEAD
-=======
   p1Reconnected.send({t:'inv',items:{iron_ingot:2,wood:8},equipment:{},stats:{hp:73,food:61,thirst:54,poison:3,xp:120,level:4,skin:5},durability:{pick4:88},enchantments:{pick4:{efficiency:2}}});
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   await wait(120);
   if(!p1Reconnected.messages.some(m=>m.t==='tribe:result'&&m.ok&&m.tribe?.name==='اختبار القبيلة'))throw Error('iron-funded tribe creation failed');
   const createdTribe=p1Reconnected.messages.find(m=>m.t==='tribe:result'&&m.tribe)?.tribe;
@@ -114,8 +107,6 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
   p2.send({t:'tribe:accept',id:invitation.tribe.id});
   await wait(100);
   if(!p2.messages.some(m=>m.t==='tribe:result'&&m.ok&&m.tribe?.name==='اختبار القبيلة'))throw Error('tribe invitation acceptance failed');
-<<<<<<< HEAD
-=======
   p1Reconnected.send({t:'state',x:1000,y:1000,face:1,skin:5});p2.send({t:'state',x:1200,y:1000,face:1,skin:6});await wait(80);
   p1Reconnected.send({t:'chat',mode:'nearby',text:'رسالة قريبة'});await wait(100);
   if(!p2.messages.some(m=>m.t==='chat'&&m.text==='رسالة قريبة'))throw Error('nearby chat did not reach player within 10 blocks');
@@ -124,22 +115,16 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
   if(!p2.messages.some(m=>m.t==='chat'&&m.mode==='tribe'&&m.text==='رسالة القبيلة'))throw Error('tribe chat did not reach tribe member');
 
   p1Reconnected.send({t:'story:sync',story:{stage:'nether',towerFloor:7,towerCleared:[1,2,3],portal:{grown:true,active:true},portalSites:{story_portal:{x:88,y:44,pad:true}},endGate:{frameBuilt:true,placed:[1,2,3]},towerBoss:'boss_7',towerReturnPos:{x:321,y:654},dragon:{hp:780,phase:2,crystals:4,defeated:false}}});await wait(100);
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   p1Reconnected.send({t:'home:set',name:'بيتي',x:1234,y:567});
   await wait(80);
   p1Reconnected.send({t:'teleport:home',name:'بيتي'});
   await wait(80);
   if(!p1Reconnected.messages.some(m=>m.t==='teleport:result'&&m.ok&&m.x===1234&&m.y===567))throw Error('saved-home teleport failed');
-<<<<<<< HEAD
-  p1Reconnected.send({t:'position:init',x:444,y:555});
-  p1Reconnected.send({t:'world:sync',crops:{'8,9':{x:8,y:9,soilX:8,soilY:10,kind:'wheat',at:12,stage:2}},chestData:{'5,6':{iron_ingot:3}},furnaceData:{'7,8':{raw:2,fuel:4,cooked:1,progress:2,running:true,queue:[],outputs:{iron_ingot:1}}}});
-=======
   await wait(450);p1Reconnected.send({t:'state',x:1600,y:1000,face:1,skin:0});await wait(60);p1Reconnected.send({t:'teleport:random'});await wait(100);
   if(!p1Reconnected.messages.some(m=>m.t==='teleport:result'&&m.ok&&m.kind==='random'&&Math.abs(m.x-1600)>1000))throw Error('random world teleport failed');
   p1Reconnected.send({t:'position:init',x:444,y:555});
   p1Reconnected.send({t:'world:sync',crops:{'8,9':{x:8,y:9,soilX:8,soilY:10,kind:'wheat',at:12,stage:2}},chestData:{'5,6':{iron_ingot:3}},furnaceData:{'7,8':{raw:2,fuel:4,cooked:1,progress:2,running:true,queue:[],outputs:{iron_ingot:1}}}});
   const persistentMobId=p1Reconnected.welcome.id+'-pet-test';p1Reconnected.send({t:'mob:spawn',mob:{id:persistentMobId,type:'wolf',x:1700,y:900,hp:16,maxHp:16}});await wait(60);p1Reconnected.send({t:'mob:state',id:persistentMobId,state:{tamed:true,baby:false,sitting:true,hp:16,x:1710,y:900,face:1}});
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   const privateCreate=await request('/api/admin/lobbies','POST',{name:'private-test',private:true},{'x-admin-key':'test-admin-secret'});
   if(privateCreate.status!==201||!privateCreate.data.inviteCode)throw Error('private lobby creation did not return a private invite code');
   let denied=false;try{await wsJoin('guest_'+crypto.randomBytes(12).toString('hex'),privateCreate.data.lobby.id,'wrong-code')}catch(e){denied=/دعوة|رمز/.test(e.message)}
@@ -168,18 +153,12 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
   if(worldFile['lobby:001'].spawn?.x!==444)throw Error('lobby spawn point was not persisted');
   if(worldFile['lobby:001'].crops?.['8,9']?.stage!==2||worldFile['lobby:001'].chestData?.['5,6']?.iron_ingot!==3)throw Error('crop or chest contents were not persisted');
   if(worldFile['lobby:001'].furnaceData?.['7,8']?.fuel!==4)throw Error('furnace state was not persisted');
-<<<<<<< HEAD
-=======
   if(worldFile['lobby:001'].mobs?.[persistentMobId]?.tamed!==true||worldFile['lobby:001'].mobs?.[persistentMobId]?.sitting!==true)throw Error('tamed pet state was not persisted');
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   if(worldFile['lobby:002']?.edits?.['3']?.['644']!==1)throw Error('lobby 002 edits were not isolated and persisted');
   const playerFile=JSON.parse(fs.readFileSync(path.join(dataDir,'players.json'),'utf8'));
   const profile=playerFile['lobby:001'][guestIds[0]];
   if(!profile?.homes?.['بيتي']||profile.homes['بيتي'].x!==1234)throw Error('saved home was not persisted');
-<<<<<<< HEAD
-=======
   if(profile?.stats?.hp!==73||profile.stats.xp!==120||profile.durability?.pick4!==88||profile.enchantments?.pick4?.efficiency!==2)throw Error('survival stats, tool durability, or enchantments were not persisted');
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   const savedTribe=Object.values(worldFile['lobby:001'].tribes||{}).find(t=>t.name==='اختبار القبيلة');
   if(!savedTribe||Object.keys(savedTribe.members||{}).length!==2)throw Error('tribe registry or membership was not persisted');
   p1.socket.end();p1Reconnected.socket.end();p3.socket.end();privateGuest.socket.end();lateJoin.socket.end();
@@ -197,22 +176,14 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
   const guestAfterRestart=await wsJoin(guestIds[0],'001');
   if(guestAfterRestart.welcome.accountId!==guestIds[0])throw Error('guest identity did not survive server restart');
   if(!guestAfterRestart.welcome.edits||!guestAfterRestart.welcome.edits['0']||guestAfterRestart.welcome.edits['0']['0']!==1)throw Error('world block snapshot did not survive restart for a newly joining player');
-<<<<<<< HEAD
-  if(!guestAfterRestart.welcome.tribe||guestAfterRestart.welcome.tribe.name!=='اختبار القبيلة')throw Error('tribe membership did not survive restart');
-=======
   if(!guestAfterRestart.welcome.mobs?.some(m=>m.id===persistentMobId&&m.tamed&&m.sitting))throw Error('persistent tamed animal was not sent to a late joiner after restart');
   if(!guestAfterRestart.welcome.tribe||guestAfterRestart.welcome.tribe.name!=='اختبار القبيلة')throw Error('tribe membership did not survive restart');
   if(guestAfterRestart.welcome.story?.stage!=='nether'||guestAfterRestart.welcome.story?.portalSites?.story_portal?.x!==88||guestAfterRestart.welcome.story?.towerReturnPos?.y!==654)throw Error('full story/portal/tower progression did not survive restart');
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   if(guestAfterRestart.welcome.inv?.homes?.['بيتي']?.x!==1234)throw Error('saved home did not survive restart');
   guestAfterRestart.socket.end();
   list=await request('/api/lobbies');
   if(!list.data.lobbies.some(l=>l.id==='002'))throw Error('dynamic lobby did not survive server restart');
-<<<<<<< HEAD
-  console.log('V50 integration tests passed: health, mob:hit damage relay, lobby isolation, block/world-data sync, spawn/home persistence, tribe creation/invites/membership, private invites, late-join snapshots, and restart recovery.');
-=======
   console.log('V53 integration tests passed: health, mob:hit damage relay, lobby isolation, block/world-data sync, spawn/home persistence, tribe creation/invites/membership, private invites, late-join snapshots, account registration/login/session persistence, cloud solo save, nearby and tribe chat, and restart recovery.');
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
  } catch(e) { console.error(e.message); console.error(logs); process.exitCode=1; }
  finally { await stopServer(); fs.rmSync(dataDir,{recursive:true,force:true}); }
 })();

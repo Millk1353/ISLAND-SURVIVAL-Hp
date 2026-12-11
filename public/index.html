@@ -541,8 +541,6 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
 .craft-icon .pixel-item-icon{width:40px;height:40px}
 .gear-piece .pixel-item-icon{width:48px;height:48px}
 @media(prefers-reduced-motion:reduce){.slot,.item{transition:none!important}}
-<<<<<<< HEAD
-=======
 
 /* V51 social systems panel */
 .social-panel{position:fixed;inset:0;z-index:10050;background:#050b16d9;display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(8px)}
@@ -552,7 +550,6 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
 .social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.social-action{min-height:76px;text-align:right;background:linear-gradient(145deg,#244766,#14283d);font-size:14px}.social-action small{display:block;color:#b4cce0;font-weight:400;margin-top:5px}.social-field{box-sizing:border-box;width:100%;margin:7px 0;padding:12px;border-radius:11px;border:1px solid #45617a;background:#091727;color:white;font-size:16px}.social-row{display:flex;gap:8px;margin:9px 0}.social-row>*{flex:1;min-width:0}.social-note{color:#b6c9dc;font-size:13px;line-height:1.7}.social-member{padding:10px;border:1px solid #314c67;border-radius:11px;margin:7px 0;background:#102238}.social-action.danger{background:#542b37;border-color:#8c4658}
 #socialTools{gap:6px;flex-wrap:wrap}#socialTools button{border-radius:11px}
 @media(max-width:420px){.social-panel-card{padding:12px}.social-grid{gap:8px}.social-action{padding:10px;font-size:13px}}
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
 </style>
 
 <style id="v53-polish">
@@ -590,19 +587,13 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
 </div>
 <div id="hint"><strong>جزيرة البقاء:</strong> اكسر الأشجار 🌲 والحجر 🪨 واجمع الموارد · ⚔️ قتال · ✋ استخدام · 🍎 أكل</div>
 <button id="chatToggle" type="button">💬 الشات</button>
-<<<<<<< HEAD
-<section id="chatPanel" aria-label="محادثة العالم"><div id="chatMessages" aria-live="polite"></div><form id="chatForm"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="اكتب رسالة للاعبين..."/><button id="chatSend" type="submit">إرسال</button></form></section>
-=======
 <section id="chatPanel" aria-label="محادثة العالم"><select id="chatMode"><option value="nearby">📍 القريبون (10 بلوكات)</option><option value="tribe">🛡️ القبيلة</option></select><div id="chatMessages" aria-live="polite"></div><form id="chatForm"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="اكتب رسالة للاعبين..."/><button id="chatSend" type="submit">إرسال</button></form></section>
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
 <div id="socialTools" aria-label="أدوات الردهة" style="display:none">
  <button type="button" id="spawnTeleport">🏠 السبون</button>
  <button type="button" id="homeTools">📍 مواقعي</button>
  <button type="button" id="shopTools">🛒 المتجر</button>
  <button type="button" id="tribeTools">🏰 القبيلة</button>
 </div>
-<<<<<<< HEAD
-=======
 <div id="socialPanel" class="social-panel" hidden role="dialog" aria-modal="true" aria-labelledby="socialPanelTitle">
  <div class="social-panel-card">
   <div class="social-panel-head"><div><small>ISLAND NETWORK</small><h2 id="socialPanelTitle">أنظمة الردهة</h2></div><button type="button" id="socialClose" aria-label="إغلاق">✕</button></div>
@@ -610,7 +601,6 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
   <div id="socialPanelBody"></div>
  </div>
 </div>
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
 <div id="controls" aria-label="أزرار التحكم">
  <div class="pad" aria-label="الحركة"><button class="ctrl" id="left" aria-label="يسار"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 8 13 24l16 16 6-6-10-10 10-10z"/></svg></button><button class="ctrl" id="right" aria-label="يمين"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m19 8 16 16-16 16-6-6 10-10-10-10z"/></svg></button></div>
  <div class="right-actions"><button class="ctrl jump" id="jump" aria-label="قفز" title="قفز"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 8 22h9v18h14V22h9z"/></svg></button><div class="actions"><button class="ctrl mine" id="mineAttack" aria-label="تكسير وضرب" title="تكسير وضرب"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m8 36 5 5 21-21-5-5zM25 7l4-4 16 16-4 4zM8 12l4-4 9 9-4 4z"/><path d="m7 39 5-5 5 5-5 5z"/></svg><small>⛏ ⚔</small></button><button class="ctrl place" id="buildUse" aria-label="بناء واستخدام" title="بناء واستخدام"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 4 19 10v21L24 45 5 35V14zM24 9 11 16l13 7 13-7zM9 20v12l13 7V27zM39 20l-13 7v12l13-7z"/></svg><small>▣ ✋</small></button></div></div>
@@ -630,12 +620,8 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
 <div class="mp-name-row"><input id="mpServerUrl" placeholder="عنوان الخادم (ws:// أو wss://)"><button class="mc-big secondary" id="mpSaveUrl" style="min-height:40px;margin:0;padding:6px 14px;font-size:12px">حفظ العنوان</button></div>
 <div style="display:flex;gap:7px;margin:8px 0"><input id="lobbySearch" class="mc-field" style="flex:1;min-width:0" placeholder="ابحث برقم الردهة أو اسمها"><button class="mc-big secondary" id="lobbySearchBtn" style="margin:0;min-height:42px">بحث</button></div><div id="savedLobbyList" class="server-list"></div><h3 style="margin:12px 0 6px">كل الردهـات</h3><div id="serverList" class="server-list"></div>
 <p class="menu-foot">الردهـات تُنشأ تلقائيًا عند امتلاء السابقة، ولا تُحذف عند خروج اللاعبين. احفظ رقم ردهتك للعودة إلى عالمك.</p></section>
-<<<<<<< HEAD
-<section id="menuOptions" class="mc-page" hidden><div class="mc-page-title"><button class="mc-back" data-back>‹</button><h2>الإعدادات</h2></div><div class="menu-settings open"><label>الصعوبة<select id="menuDifficulty"><option value="easy">سهل</option><option value="normal">عادي</option><option value="hard">صعب</option></select></label><label>حجم التحكم<input id="menuTouchScale" type="range" min="0.85" max="1.25" step="0.05" value="1"></label><label class="menu-check"><input id="menuShowHints" type="checkbox" checked> إظهار التلميحات</label></div></section></main><footer class="mc-menu-footer">ISLAND SURVIVAL V48 · العب مباشرة كضيف</footer></div></div>
-=======
 <section id="menuOptions" class="mc-page" hidden><div class="mc-page-title"><button class="mc-back" data-back>‹</button><h2>الإعدادات</h2></div><div class="menu-settings open"><label>الصعوبة<select id="menuDifficulty"><option value="easy">سهل</option><option value="normal">عادي</option><option value="hard">صعب</option></select></label><label>حجم التحكم<input id="menuTouchScale" type="range" min="0.85" max="1.25" step="0.05" value="1"></label><label class="menu-check"><input id="menuShowHints" type="checkbox" checked> إظهار التلميحات</label></div></section></main><footer class="mc-menu-footer">ISLAND SURVIVAL V53 · احفظ تقدمك بحسابك</footer></div></div>
 <div id="accountDialog" hidden style="position:fixed;inset:0;z-index:120;background:#06111ddd;display:none;align-items:center;justify-content:center;padding:14px;direction:rtl"><div class="account-card"><button type="button" id="closeAccount" class="account-close">✕</button><h2>حساب ISLAND SURVIVAL</h2><p>احفظ اسمك وتقدمك لتكمل من نفس الحساب.</p><div class="account-tabs"><button id="authLoginTab" class="active">تسجيل الدخول</button><button id="authRegisterTab">إنشاء حساب</button></div><label>اسم الحساب<input id="authName" maxlength="20" autocomplete="username" placeholder="اسم من 3 إلى 20 حرفًا"></label><label>كلمة السر<input id="authPassword" type="password" maxlength="128" autocomplete="current-password" placeholder="6 أحرف على الأقل"></label><button id="authSubmit" class="mc-big">تسجيل الدخول</button><small id="authMessage">حسابك يحفظ تقدم السيرفرات على الخادم، وعوالم السولو على هذا الجهاز.</small><button id="authLogout" class="mc-big secondary" style="display:none">تسجيل الخروج</button></div></div>
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
 <div id="artGuide" hidden style="position:fixed;inset:0;z-index:80;background:#050b14ee;overflow:auto;padding:14px;touch-action:pan-y"><div style="max-width:1100px;margin:auto;background:#15263b;border:2px solid #d69b45;border-radius:16px;padding:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><b style="font-size:18px">🎨 دليل رسومات اللعبة</b><button id="closeArtGuide" class="mc-big secondary" style="width:auto;min-height:40px;margin:0;padding:6px 14px">إغلاق ✕</button></div><p style="font-size:12px;color:#c5d5e5">مرجع الموارد والبلوكات والقوائم وأزرار التحكم المرفق مع نسخة اللعبة.</p><h3>الموارد والقوائم والتحكم</h3><img src="/assets/resource-and-ui-art.jpg" alt="رسومات الموارد والقوائم وأزرار التحكم" style="display:block;width:100%;height:auto;border-radius:10px"><h3>البلوكات وأشكال الموارد</h3><img src="/assets/block-and-controls-art.jpg" alt="رسومات البلوكات والموارد" style="display:block;width:100%;height:auto;border-radius:10px"></div></div>
 <div id="rotate">↻<br>لف الهاتف للوضع الأفقي<br><span style="font-size:13px;color:#9eb3c5">اللعبة مصممة للعب بالعرض فقط</span></div>
 <script>
@@ -1966,11 +1952,7 @@ function draw(){
  // head
  ctx.fillStyle=equipment.helmet?armorTint(equipment.helmet):skin.skin;ctx.fillRect(-8,-20,16,14);
  // hair / helmet
-<<<<<<< HEAD
- if(equipment.helmet){ctx.fillStyle=armorTint(equipment.helmet);ctx.fillRect(-10,-24,20,10);ctx.fillStyle=armorShine(equipment.helmet);ctx.fillRect(-8,-24,16,3);ctx.fillStyle=armorShade(equipment.helmet);ctx.fillRect(-10,-16,20,3);ctx.fillStyle='#ffffff55';ctx.fillRect(-7,-21,3,4)}else{ctx.fillStyle=skin.hair;ctx.fillRect(-9,-22,18,6);ctx.fillStyle=skin.hair;ctx.fillRect(-9,-22,18,2)}
-=======
  if(equipment.helmet){ctx.fillStyle=armorTint(equipment.helmet);ctx.fillRect(-10,-24,20,10);ctx.fillStyle=armorShine(equipment.helmet);ctx.fillRect(-8,-24,16,3);ctx.fillStyle=armorShade(equipment.helmet);ctx.fillRect(-10,-16,20,3);ctx.fillStyle='#ffffff55';ctx.fillRect(-7,-21,3,4)}else{ctx.fillStyle=skin.hair;ctx.fillRect(-9,-22,18,6);ctx.fillStyle=skin.hair;ctx.fillRect(-9,-22,18,2);if(skinIndex===6){ctx.fillRect(-11,-18,4,14);ctx.fillRect(7,-18,4,14);ctx.fillRect(-8,-24,16,3)}}
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
  // face
  ctx.fillStyle='#1a120a';ctx.fillRect(face>0?2:-4,-14,3,3);
  ctx.fillStyle='#fff';ctx.fillRect(face>0?3:-3,-13,1,1);
@@ -2190,15 +2172,11 @@ function frame(dt){if(!playing)return;netTick(dt);storyTick(dt);if(modal){tickSt
  const ptx=Math.floor(player.x/TILE),pty=Math.floor(player.y/TILE);let inLava=false;for(let yy=pty-1;yy<=pty+1;yy++)for(let xx=ptx-1;xx<=ptx+1;xx++)if(tileAt(xx,yy)===ID.lava)inLava=true;
  if(inLava){player.lavaTick=(player.lavaTick||0)-dt;if(player.lavaTick<=0){player.lavaTick=.7;player.hp=Math.max(0,player.hp-8);damageFlash=.25;say('🔥 الحمم تحرقك! ابتعد عنها');}}else player.lavaTick=0;
  mining(dt);manageChunks();updateMobs(dt);growCrops(dt);tickStations(dt);
-<<<<<<< HEAD
- if(player.poison>0){player.poison=Math.max(0,player.poison-dt);player.poisonTick=(player.poisonTick??3)-dt;if(player.poisonTick<=0){player.poisonTick=3;player.hp=Math.max(1,player.hp-1)}}player.food=Math.max(0,player.food-dt*.12);player.thirst=Math.max(0,(player.thirst??100)-dt*.17);if(player.food<=0||player.thirst<=0)player.hp-=dt*2.2;else if(player.food>70&&player.thirst>50&&player.hp<100)player.hp=Math.min(100,player.hp+dt*.45);
-=======
  // Unified survival simulation: one hunger/thirst drain and one poison timer per frame.
  player.food=Math.max(0,(player.food??100)-dt*.12);
  player.thirst=Math.max(0,(player.thirst??100)-dt*.17);
  if(player.poison>0){player.poison=Math.max(0,player.poison-dt);player.poisonTick=(player.poisonTick??3)-dt;if(player.poisonTick<=0){player.poisonTick=3;player.hp=Math.max(0,player.hp-1);if(player.poison<=0)say('انتهى تأثير التسمم')}}
  if(player.food<=0||player.thirst<=0)player.hp=Math.max(0,player.hp-dt*2.2);else if(player.food>70&&player.thirst>50&&player.hp<100)player.hp=Math.min(100,player.hp+dt*.45);
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
  player.hp=Math.max(0,Math.min(100,Number.isFinite(Number(player.hp))?Number(player.hp):0));
  if(player.hp<=0){sfx('death');player.hp=100;player.food=65;player.thirst=65;player.xp=Math.max(0,(player.xp||0)-10);mobs=mobs.filter(m=>Math.abs(m.x-player.x)>200);if(bedSpawn){player.x=bedSpawn.x*TILE+TILE/2;player.y=(bedSpawn.y-1)*TILE;player.vx=player.vy=0;camInit=false}else spawn();say('لقد متّ! عدت إلى نقطة الظهور وفقدت بعض الخبرة')}
  if((saveT+=dt)>30){saveT=0;save(false)}ui()}
@@ -2260,11 +2238,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)sa
 
 /* ============ 12.5) MULTIPLAYER ONLINE (WebSocket) ============ */
 let net=null,netId=null,netWorld=null,netConnected=false,reconnectTries=0,netStateClock=0,netMobClock=0,netInvClock=0,netWorldDataClock=0,mobSeq=0,remoteMobClock=0;
-<<<<<<< HEAD
-let netPlayers=new Map(),remoteMobs=new Map();
-=======
 let netPlayers=new Map(),remoteMobs=new Map(),netAccountId=null,netLobbyId=null;
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
 let mpServerUrl=localStorage.getItem('mp_server_url')||((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');
 if(location.host&&/^(wss?:\/\/)?[^/]+:8080$/i.test(mpServerUrl.replace(/^wss?:\/\//i,''))&&mpServerUrl.replace(/^wss?:\/\//i,'').split(':')[0]===location.hostname){mpServerUrl=(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws';localStorage.setItem('mp_server_url',mpServerUrl);}
 let guestId=localStorage.getItem('island_guest_id')||'';
@@ -2297,11 +2271,7 @@ function connectToServer(worldId){
 }
 function addChatLine(name,text,system=false){const box=$('chatMessages');if(!box)return;const row=document.createElement('div');row.className=system?'chat-line chat-system':'chat-line';if(system)row.textContent=text;else{const who=document.createElement('b');who.textContent=(name||'لاعب')+': ';row.append(who,document.createTextNode(text||''));}box.appendChild(row);while(box.children.length>60)box.removeChild(box.firstChild);box.scrollTop=box.scrollHeight}
 function setChatVisible(force){const panel=$('chatPanel');if(!panel)return;const show=typeof force==='boolean'?force:panel.style.display!=='flex';panel.style.display=show?'flex':'none';if(show)$('chatInput').focus()}
-<<<<<<< HEAD
-$('chatToggle').onclick=()=>setChatVisible();$('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('chatInput'),text=(input.value||'').trim();if(!text||!netConnected)return;sendMsg({t:'chat',text});input.value='';});
-=======
 $('chatToggle').onclick=()=>setChatVisible();$('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('chatInput'),text=(input.value||'').trim();if(!text||!netConnected)return;sendMsg({t:'chat',text,mode:$('chatMode')?.value||'nearby'});input.value='';});
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
 
 /* V48: persistent lobby spawn, named homes, iron-funded tribes and store. */
 let currentTribe=null,knownTribes=[];
@@ -2313,11 +2283,7 @@ function v48CreateTribe(){
  if(!netConnected)return say('اتصل بالردهة أولاً');
  if(currentTribe)return say('أنت عضو في قبيلة بالفعل');
  const name=v48Ask('اكتب اسم القبيلة (3 إلى 20 حرفًا):');if(!name)return;
-<<<<<<< HEAD
- sendMsg({t:'inv',items,equipment});sendMsg({t:'tribe:create',name});
-=======
  syncPlayerProfile();sendMsg({t:'tribe:create',name});
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
 }
 function v48Shop(){
  const choice=prompt('🛒 متجر الردهة\\n\\n1 - إنشاء قبيلة مقابل 2 سبيكة حديد\\n\\nاكتب رقم المنتج:','1');
@@ -2351,8 +2317,6 @@ $('homeTools').onclick=v48HomeMenu;
 $('shopTools').onclick=v48Shop;
 $('tribeTools').onclick=v48TribeMenu;
 
-<<<<<<< HEAD
-=======
 
 /* V51: unified, touch-friendly social systems */
 function v51Panel(){return $('socialPanel')}
@@ -2404,22 +2368,11 @@ function v48InitToolbar(){
  if(netConnected){show.innerHTML='<button type="button" id="socialSystemsOpen">🌐 الأنظمة</button>'; $('socialSystemsOpen').onclick=()=>v51Open('main');}
 }
 
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
 function onNetMessage(ev){let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
  switch(msg.t){
   case 'welcome':{
    reconnectTries=0;netId=msg.id;netWorld=msg.world;netLobbyId=String(msg.lobbyId||'');netAccountId=msg.accountId||guestId;netConnected=true;
    newWorld(msg.seed,msg.type);
-<<<<<<< HEAD
-   for(const cx in (msg.edits||{}))edits[cx]=msg.edits[cx];
-   doorData=msg.doors||{};crops=msg.crops||{};chestData=msg.chestData||{};furnaceData=msg.furnaceData||{};day=msg.time||DAY_LEN/3;weather=msg.weather||'clear';
-   items=(msg.inv&&msg.inv.items)||{};currentTribe=msg.tribe||null;knownTribes=msg.tribes||[];equipment=Object.assign({helmet:null,chest:null,legs:null,boots:null,shield:null},(msg.inv&&msg.inv.equipment)||{});durability={};
-   if(msg.kit)for(const k in msg.kit)items[k]=(items[k]||0)+msg.kit[k];
-   spawn();
-   const savedPos=(msg.inv&&msg.inv.position)||msg.spawn;
-   if(savedPos&&Number.isFinite(+savedPos.x)&&Number.isFinite(+savedPos.y)){player.x=+savedPos.x;player.y=+savedPos.y;player.vx=player.vy=0;primeWorldAroundPlayer(3);unstick();}
-   else sendMsg({t:'position:init',x:Math.round(player.x),y:Math.round(player.y)});
-=======
    if(msg.story)story=Object.assign(makeDefaultStory(),msg.story);
    const storyDimensionSnapshot=story.worldSnapshots&&story.worldSnapshots[story.stage]||null;
    if(!storyDimensionSnapshot){for(const cx in (msg.edits||{}))edits[cx]=msg.edits[cx];doorData=msg.doors||{};crops=msg.crops||{};chestData=msg.chestData||{};furnaceData=msg.furnaceData||{};day=msg.time||DAY_LEN/3;weather=msg.weather||'clear';}
@@ -2430,27 +2383,12 @@ function onNetMessage(ev){let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
    if(storyDimensionSnapshot){storyRestore(storyDimensionSnapshot);items=(msg.inv&&msg.inv.items)||items;equipment=Object.assign({helmet:null,chest:null,legs:null,boots:null,shield:null},(msg.inv&&msg.inv.equipment)||equipment);durability=(msg.inv&&msg.inv.durability)||durability;enchantments=(msg.inv&&msg.inv.enchantments)||enchantments;bedSpawn=(msg.inv&&msg.inv.bedSpawn)||bedSpawn;}
    if(savedStats){player.hp=savedStats.hp??100;player.food=savedStats.food??100;player.thirst=savedStats.thirst??100;player.poison=savedStats.poison??0;player.xp=savedStats.xp??0;player.level=savedStats.level??1;skinIndex=savedStats.skin??skinIndex;}
    if(!storyDimensionSnapshot){const savedPos=(msg.inv&&msg.inv.position)||msg.spawn;if(savedPos&&Number.isFinite(+savedPos.x)&&Number.isFinite(+savedPos.y)){player.x=+savedPos.x;player.y=+savedPos.y;player.vx=player.vy=0;primeWorldAroundPlayer(3);unstick();}else sendMsg({t:'position:init',x:Math.round(player.x),y:Math.round(player.y)});}else{player.vx=player.vy=0;primeWorldAroundPlayer(3);unstick();}
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
    unstick();v48InitToolbar();
    netPlayers.clear();(msg.players||[]).forEach(p=>netPlayers.set(p.id,{name:p.name,skin:p.skin|0,face:1,cx:p.x,cy:p.y,tx:p.x,ty:p.y,anim:0}));
    (msg.mobs||[]).forEach(sm=>{if(!sm||!sm.id||mobs.some(m=>m.id===sm.id))return;const own=sm.ownerAccountId&&sm.ownerAccountId===netAccountId;mobs.push({id:sm.id,type:sm.type,x:+sm.x||player.x,y:+sm.y||player.y,face:sm.face<0?-1:1,vx:0,vy:0,hp:+sm.hp||18,maxHp:+sm.maxHp||18,hostile:HOSTILE2.includes(sm.type),tamed:!!sm.tamed,baby:!!sm.baby,grow:+sm.grow||0,sitting:!!sm.sitting,age:0,attack:0,remote:!own,ownerAccountId:sm.ownerAccountId});});
    refreshPlist();$('plistbtn').style.display='';$('chatToggle').style.display='block';startGame();say('🌐 متصل الآن بسيرفر '+msg.worldName);
    break}
   case 'info':updateServerList(msg.worlds);break;
-<<<<<<< HEAD
-  case 'tribes:data':knownTribes=msg.tribes||[];currentTribe=knownTribes.find(t=>t.members.some(m=>m.accountId===guestId))||null;break;
-  case 'tribe:invite':if(msg.tribe&&confirm('دعوة للانضمام إلى قبيلة '+msg.tribe.name+' من '+msg.tribe.inviter+'؟'))sendMsg({t:'tribe:accept',id:msg.tribe.id});break;
-  case 'tribe:result':
-   if(msg.items){items=msg.items;renderHot();sendMsg({t:'inv',items,equipment});}
-   if(msg.tribe)currentTribe=msg.tribe;
-   if(msg.ok&&msg.tribe)currentTribe=msg.tribe;
-   say(msg.reason||(msg.ok?'تم تنفيذ العملية':'تعذر تنفيذ العملية'));
-   break;
-  case 'home:result':say(msg.ok?'تم حفظ الموقع: '+msg.name:(msg.reason||'تعذر حفظ الموقع'));break;
-  case 'home:list':{const homes=msg.homes||{};const names=Object.keys(homes);alert(names.length?'📍 مواقعك المحفوظة:\n'+names.map((n,i)=>(i+1)+'. '+n).join('\n'):'لا توجد مواقع محفوظة بعد');break}
-  case 'teleport:result':
-   if(msg.ok){player.x=msg.x;player.y=msg.y;player.vx=player.vy=0;primeWorldAroundPlayer(3);unstick();sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:0});say(msg.kind==='spawn'?'تم الانتقال إلى سبون الردهة':'تم الانتقال إلى الموقع المحفوظ');}
-=======
   case 'tribes:data':knownTribes=msg.tribes||[];currentTribe=knownTribes.find(t=>t.members.some(m=>m.accountId===netAccountId))||null;if(v51Panel()&&!v51Panel().hidden)v51Render('tribe');break;
   case 'tribe:invite':if(msg.tribe&&confirm('دعوة للانضمام إلى قبيلة '+msg.tribe.name+' من '+msg.tribe.inviter+'؟'))sendMsg({t:'tribe:accept',id:msg.tribe.id});break;
   case 'tribe:result':
@@ -2464,7 +2402,6 @@ function onNetMessage(ev){let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
   case 'home:list':{const homes=msg.homes||{};const names=Object.keys(homes);const box=$('homeDirectory');if(box)box.innerHTML=names.length?names.map(n=>'<div class="social-member">📍 '+v51Esc(n)+' <button class="social-action" data-home-go="'+v51Esc(n)+'">انتقال</button></div>').join(''):'لا توجد مواقع محفوظة بعد';break}
   case 'teleport:result':
    if(msg.ok){if(msg.kind==='random'){const safe=findSafePlayerSpawn(Math.max(8,Math.floor(msg.x/TILE)));player.x=safe.x;player.y=safe.y}else{player.x=msg.x;player.y=msg.y}player.vx=player.vy=0;primeWorldAroundPlayer(3);unstick();sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:0});say(msg.kind==='random'?'🧭 انتقلت إلى منطقة عشوائية جديدة':msg.kind==='spawn'?'تم الانتقال إلى سبون الردهة':'تم الانتقال إلى الموقع المحفوظ');}
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
    else say(msg.reason||'تعذر الانتقال');break;
   case 'player:join':if(msg.id!==netId){netPlayers.set(msg.id,{name:msg.name,skin:msg.skin|0,face:1,cx:player.x,cy:player.y,tx:player.x,ty:player.y,anim:0});refreshPlist();say('👋 انضم إلى السيرفر: '+msg.name)}break;
   case 'player:leave':netPlayers.delete(msg.id);refreshPlist();say('👋 غادر السيرفر: '+(msg.name||''));break;
@@ -2472,12 +2409,8 @@ function onNetMessage(ev){let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
   case 'block':{applyingRemote=true;setTile(msg.x,msg.y,msg.tile);applyingRemote=false;break}
   case 'door':{const k=msg.x+','+msg.y;doorData[k]=doorData[k]||{};doorData[k].open=!!msg.open;sfx('place');break}
   case 'world:sync':crops=msg.crops||{};chestData=msg.chestData||{};furnaceData=msg.furnaceData||{};break
-<<<<<<< HEAD
-  case 'mob:spawn':{if(!msg.mob||typeof msg.mob.id!=='string')break;if(mobs.some(mm=>mm.id===msg.mob.id))break;const hostile=['zombie','slime','skeleton','spider','creeper','enderman','blaze','piglin','wither_skeleton','magma_cube','ghast','shulker'].includes(msg.mob.type);const sx=Number.isFinite(+msg.mob.x)?+msg.mob.x:player.x,sy=Number.isFinite(+msg.mob.y)?+msg.mob.y:player.y; if(Math.abs(sx-player.x)>TILE*80||Math.abs(sy-player.y)>TILE*40)break;mobs.push({id:msg.mob.id,type:msg.mob.type,x:sx,y:sy,vx:0,vy:0,face:1,hp:hostile?24:12,maxHp:hostile?24:12,hostile,age:0,attack:0,remote:true,profession:msg.mob.profession});break}
-=======
   case 'mob:spawn':{if(!msg.mob||typeof msg.mob.id!=='string')break;if(mobs.some(mm=>mm.id===msg.mob.id))break;const hostile=HOSTILE2.includes(msg.mob.type);const sx=Number.isFinite(+msg.mob.x)?+msg.mob.x:player.x,sy=Number.isFinite(+msg.mob.y)?+msg.mob.y:player.y;if(Math.abs(sx-player.x)>TILE*80||Math.abs(sy-player.y)>TILE*40)break;mobs.push({id:msg.mob.id,type:msg.mob.type,x:sx,y:sy,vx:0,vy:0,face:msg.mob.face<0?-1:1,hp:+msg.mob.hp|| (hostile?24:12),maxHp:+msg.mob.maxHp||(hostile?24:12),hostile,tamed:!!msg.mob.tamed,baby:!!msg.mob.baby,grow:+msg.mob.grow||0,sitting:!!msg.mob.sitting,ownerAccountId:msg.mob.ownerAccountId,age:0,attack:0,remote:true,profession:msg.mob.profession});break}
   case 'mob:state':{const m=mobs.find(mm=>mm.id===msg.id);if(m&&msg.state){Object.assign(m,{tamed:!!msg.state.tamed,baby:!!msg.state.baby,grow:+msg.state.grow||0,love:+msg.state.love||0,bcd:+msg.state.bcd||0,sitting:!!msg.state.sitting,hp:+msg.state.hp||m.hp,x:+msg.state.x||m.x,y:+msg.state.y||m.y,face:msg.state.face<0?-1:1});}break}
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   case 'mob:death':{const ix=mobs.findIndex(mm=>mm.id===msg.id);if(ix>=0)mobs.splice(ix,1);break}
   // V49: damage dealt by another player is applied to this client's copy of the mob. hp never drops below 1 here, so only the attacker who lands the killing blow gets the loot.
   case 'mob:hit':{const mh=mobs.find(mm=>mm.id===msg.id);if(mh){const d=Math.min(60,Math.max(0,+msg.dmg||0));mh.hp=Math.max(1,mh.hp-d);mh.knockbackX=(mh.knockbackX||0)+(Math.max(-400,Math.min(400,+msg.kx||0)));mh.hitFlash=.14}break}
@@ -2499,13 +2432,8 @@ function netTick(dt){
  remoteMobClock+=dt;if(remoteMobClock>1.5){remoteMobClock=0;remoteMobs.clear()}
  for(const [id,st] of remoteMobs){const m=mobs.find(mm=>mm.id===id);if(m&&m.remote){m.x+=(st.x-m.x)*.3;m.y+=(st.y-m.y)*.3;m.face=st.face||m.face}}
  netStateClock+=dt;if(netStateClock>.1){netStateClock=0;sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:(Math.abs(player.vx)>25&&Math.abs(player.vy)<520)?1:0})}
-<<<<<<< HEAD
- netMobClock+=dt;if(netMobClock>.34){netMobClock=0;sendMsg({t:'mobs',list:mobs.filter(m=>m.id&&netId&&m.id.startsWith(netId)).map(m=>({id:m.id,type:m.type,x:Math.round(m.x),y:Math.round(m.y),face:m.face,hp:m.hp}))})}
- netInvClock+=dt;if(netInvClock>45){netInvClock=0;sendMsg({t:'inv',items,equipment})}
-=======
  netMobClock+=dt;if(netMobClock>.34){netMobClock=0;sendMsg({t:'mobs',list:mobs.filter(m=>m.id&&((netId&&m.id.startsWith(netId))||(m.ownerAccountId&&m.ownerAccountId===netAccountId))).map(m=>({id:m.id,type:m.type,x:Math.round(m.x),y:Math.round(m.y),face:m.face,hp:m.hp,maxHp:m.maxHp,tamed:!!m.tamed,baby:!!m.baby,sitting:!!m.sitting}))})}
  netInvClock+=dt;if(netInvClock>12){netInvClock=0;syncPlayerProfile()}
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
  netWorldDataClock+=dt;if(netWorldDataClock>12){netWorldDataClock=0;const data={t:'world:sync',crops,chestData,furnaceData};try{if(JSON.stringify(data).length<26000)sendMsg(data)}catch(_){}}
 }
 /* --- Server browser (live status) --- */
@@ -2527,11 +2455,7 @@ $('serverHealthRefresh').addEventListener('click',refreshServerHealth);
 $('mpSaveUrl').onclick=()=>{const v=$('mpServerUrl').value.trim();if(!v)return say('اكتب عنوان الخادم أولاً');localStorage.setItem('mp_server_url',v);mpServerUrl=v;say('✅ تم حفظ عنوان الخادم')};
 $('plistbtn').onclick=()=>{if(netConnected)renderModal('plist')};
 setInterval(()=>{if(!$('menuServers').hidden){refreshServers($('lobbySearch')?.value||'');refreshServerHealth()}},20000);
-<<<<<<< HEAD
-addEventListener('pagehide',()=>{if(netConnected){sendMsg({t:'inv',items,equipment});sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:0});sendMsg({t:'world:sync',crops,chestData,furnaceData})}});
-=======
 addEventListener('pagehide',()=>{if(netConnected){syncPlayerProfile();sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:0});sendMsg({t:'world:sync',crops,chestData,furnaceData})}});
->>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
 
 
 /* ============ V19 FULL ENDGAME SYSTEM (houses intentionally deferred) ============ */
