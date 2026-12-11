@@ -1,5 +1,9 @@
 // ============================================================================
+<<<<<<< HEAD
 // ISLAND SURVIVAL V50 — Guest Multiplayer Server (Node.js, zero dependencies)
+=======
+// ISLAND SURVIVAL V53 — Persistent Accounts + Multiplayer Server (Node.js, zero dependencies)
+>>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
 // Real-time WebSocket relay + authoritative world state for dynamic lobby architecture.
 // Run:  node server/server.js   (or: npm start)
 // Env:  PORT (default 8080), MAX_PLAYERS (default 20 per world)
@@ -14,6 +18,9 @@ const ROOT = path.join(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const LOBBY_FILE = path.join(DATA_DIR, 'lobbies.json');
+const ACCOUNTS_FILE = path.join(DATA_DIR, 'accounts.json');
+const accounts = readJson(ACCOUNTS_FILE, {});
+const sessions = new Map();
 const lobbies = {};
 const MAX_LOBBIES = Math.max(1, Math.min(50000, Number.isFinite(Number(process.env.MAX_LOBBIES)) ? Number(process.env.MAX_LOBBIES) : 10000));
 const MAX_CONNECTIONS = Math.max(10, Math.min(5000, Number(process.env.MAX_CONNECTIONS) || 250));
@@ -39,6 +46,11 @@ function atomicWriteJson(file, value){
   fs.writeFileSync(tmp, JSON.stringify(value));
   fs.renameSync(tmp,file);
 }
+function cleanAccountName(v){return String(v||'').trim().normalize('NFKC').replace(/[^\p{L}\p{N}_-]/gu,'').slice(0,20);}
+function saveAccounts(){try{atomicWriteJson(ACCOUNTS_FILE,accounts);}catch(e){console.error('[accounts-save]',e.message);}}
+function issueSession(accountId){const token=crypto.randomBytes(32).toString('base64url'),hash=crypto.createHash('sha256').update(token).digest('hex'),a=accounts[accountId];if(a){a.sessions=Array.isArray(a.sessions)?a.sessions:[];a.sessions=a.sessions.filter(x=>x&&x.expires>Date.now()).concat([{hash,expires:Date.now()+365*86400000}]).slice(-8);saveAccounts();}return token;}
+function resolveSession(token){if(!token)return null;const hash=crypto.createHash('sha256').update(String(token)).digest('hex');for(const [id,a] of Object.entries(accounts)){if((a.sessions||[]).some(x=>x&&x.expires>Date.now()&&safeSecretEqual(hash,x.hash))||(a.tokenHash&&a.tokenExpires>Date.now()&&safeSecretEqual(hash,a.tokenHash)))return id;}return null;}
+function accountPublic(a){return {id:a.id,name:a.name,createdAt:a.createdAt};}
 function saveLobbies(){try{const out={};for(const [id,l] of Object.entries(lobbies))out[id]={id:l.id,name:l.name,mode:l.mode,private:l.private,inviteCode:l.private?l.inviteCode:null,max:l.max,mods:l.mods||[],owner:l.owner,createdAt:l.createdAt,worldId:l.worldId||'island'};atomicWriteJson(LOBBY_FILE,out);}catch(e){console.error('[lobbies-save]',e.message);}}
 function publicLobby(l){return {id:l.id,name:l.name,mode:l.mode,private:!!l.private,players:l.players?l.players.size:0,max:l.max,mods:l.mods||[],status:'online'};}
 function makeLobby(id,name,mode='survival',isPrivate=false,max=DEFAULT_LOBBY_CAPACITY){return {id,name,mode,private:isPrivate,inviteCode:isPrivate?crypto.randomBytes(12).toString('base64url'):null,max:Math.max(2,Math.min(100,Number(max)||DEFAULT_LOBBY_CAPACITY)),mods:[],owner:null,createdAt:Date.now(),players:new Map(),worldId:'island',edits:{},doors:{},time:400};}
@@ -47,7 +59,7 @@ function createPersistentLobby(id,name='ردهة '+id,mode='survival',isPrivate=
   const l=makeLobby(id,name,mode,isPrivate,max);l.worldId='island';lobbies[id]=l;
   const wid='lobby:'+id,base=WORLDS.island;
   WORLDS[wid]={name,icon:'🏝️',seed:(base.seed+Number(id)*7919)>>>0,type:base.type,kit:mode==='creative'?WORLDS.creative.kit:null};
-  worlds[wid]={edits:{},doors:{},time:400,players:new Map()};playersDb[wid]={};
+  worlds[wid]={edits:{},doors:{},mobs:{},time:400,players:new Map()};playersDb[wid]={};
   saveLobbies();saveData();console.log('[lobby-created]',id);return l;
 }
 function ensureAvailableLobby(){
@@ -56,11 +68,21 @@ function ensureAvailableLobby(){
   return createPersistentLobby(nextLobbyId());
 }
 function apiJson(res,status,obj){const b=Buffer.from(JSON.stringify(obj));res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type, Authorization, x-admin-key','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Content-Length':b.length});res.end(b);}
-function readBody(req){return new Promise((resolve,reject)=>{let b='';req.on('data',c=>{b+=c;if(b.length>8192)reject(new Error('body too large'));});req.on('end',()=>{try{resolve(JSON.parse(b||'{}'));}catch(_){reject(new Error('invalid json'));}});});}
+function readBody(req){return new Promise((resolve,reject)=>{let b='';req.on('data',c=>{b+=c;if(b.length>1600000)reject(new Error('body too large'));});req.on('end',()=>{try{resolve(JSON.parse(b||'{}'));}catch(_){reject(new Error('invalid json'));}});});}
 function handleApi(req,res,url){
  if(shuttingDown){apiJson(res,503,{error:'الخادم يستعد للإغلاق، حاول بعد لحظات'});return true;}
  if(req.method==='OPTIONS'){apiJson(res,204,{});return true;}
+<<<<<<< HEAD
  if(url.pathname==='/api/health'&&req.method==='GET'){const mem=process.memoryUsage();apiJson(res,shuttingDown?503:200,{ok:!shuttingDown,status:shuttingDown?'shutting_down':'online',version:'50.0.0',websocket:'/ws',authentication:'disabled',lobbies:Object.keys(lobbies).length,onlinePlayers:clients.size,maxConnections:MAX_CONNECTIONS,connectionCapacity:Math.max(0,MAX_CONNECTIONS-clients.size),uptime:Math.floor(process.uptime()),memory:{rss:mem.rss,heapUsed:mem.heapUsed,heapTotal:mem.heapTotal},});return true;}
+=======
+ if(url.pathname==='/api/auth/register'&&req.method==='POST'){readBody(req).then(body=>{const name=cleanAccountName(body.name),password=String(body.password||'');if(name.length<3||name.length>20)return apiJson(res,400,{error:'الاسم يجب أن يكون من 3 إلى 20 حرفًا أو رقمًا'});if(password.length<6||password.length>128)return apiJson(res,400,{error:'كلمة السر يجب ألا تقل عن 6 أحرف'});const key=name.toLocaleLowerCase();if(Object.values(accounts).some(a=>a.name.toLocaleLowerCase()===key))return apiJson(res,409,{error:'اسم الحساب مستخدم بالفعل'});const id='acc_'+crypto.randomBytes(12).toString('hex'),salt=crypto.randomBytes(16).toString('hex'),hash=crypto.scryptSync(password,salt,64).toString('hex');const a={id,name,salt,hash,createdAt:Date.now()};accounts[id]=a;saveAccounts();const token=issueSession(id);apiJson(res,201,{ok:true,token,account:accountPublic(a)});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
+ if(url.pathname==='/api/auth/login'&&req.method==='POST'){readBody(req).then(body=>{const name=cleanAccountName(body.name),password=String(body.password||''),a=Object.values(accounts).find(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase());if(!a||password.length>128)return apiJson(res,401,{error:'الاسم أو كلمة السر غير صحيحة'});const hash=crypto.scryptSync(password,a.salt,64).toString('hex');if(!safeSecretEqual(hash,a.hash))return apiJson(res,401,{error:'الاسم أو كلمة السر غير صحيحة'});const token=issueSession(a.id);apiJson(res,200,{ok:true,token,account:accountPublic(a)});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
+ if(url.pathname==='/api/auth/logout'&&req.method==='POST'){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,''),hash=crypto.createHash('sha256').update(token).digest('hex'),id=resolveSession(token),a=id&&accounts[id];if(a){a.sessions=(a.sessions||[]).filter(x=>!safeSecretEqual(hash,x.hash));if(a.tokenHash&&safeSecretEqual(hash,a.tokenHash)){delete a.tokenHash;delete a.tokenExpires;}saveAccounts();}apiJson(res,200,{ok:true});return true;}
+ if(url.pathname==='/api/account/solo'&&(req.method==='GET'||req.method==='POST')){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,''),id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'سجّل الدخول أولاً'});return true;}if(req.method==='GET'){apiJson(res,200,{ok:true,saves:a.soloSaves||{},slots:a.soloSlots||[]});return true;}readBody(req).then(body=>{const key=String(body.key||'').slice(0,120),raw=JSON.stringify(body.save||null);if(!/^[A-Za-z0-9_-]{8,120}$/.test(key))return apiJson(res,400,{error:'معرّف العالم غير صالح'});if(raw.length>1500000)return apiJson(res,413,{error:'حجم حفظ عالم السولو أكبر من الحد المسموح'});let parsed;try{parsed=JSON.parse(raw);}catch(_){return apiJson(res,400,{error:'بيانات الحفظ غير صالحة'});}if(parsed!==null&&(!parsed||typeof parsed!=='object'||!parsed.player))return apiJson(res,400,{error:'ملف العالم غير مكتمل'});a.soloSaves=a.soloSaves||{};a.soloSaves[key]=parsed;a.soloSlots=Array.isArray(body.slots)?body.slots.slice(0,20).filter(x=>x&&typeof x.key==='string'&&x.key===key).concat((a.soloSlots||[]).filter(x=>x.key!==key)).slice(0,20):(a.soloSlots||[]);a.soloUpdatedAt=Date.now();saveAccounts();apiJson(res,200,{ok:true,savedAt:a.soloUpdatedAt});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
+ if(url.pathname==='/api/account/story'&&(req.method==='GET'||req.method==='POST')){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,''),id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'سجّل الدخول أولاً'});return true;}if(req.method==='GET'){const lobbyId=String(url.searchParams.get('lobby')||'').slice(0,12);apiJson(res,200,{ok:true,story:(a.stories||{})[lobbyId]||null});return true;}readBody(req).then(body=>{const lobbyId=String(body.lobbyId||'').slice(0,12);if(!/^\d{3,12}$/.test(lobbyId)||!lobbies[lobbyId])return apiJson(res,400,{error:'رقم الردهة غير صالح'});let raw;try{raw=JSON.stringify(body.story||{});}catch(_){return apiJson(res,400,{error:'بيانات القصة غير صالحة'});}if(raw.length>1450000)return apiJson(res,413,{error:'حجم تقدم القصة تجاوز الحد المسموح'});let story;try{story=JSON.parse(raw);}catch(_){return apiJson(res,400,{error:'بيانات القصة غير صالحة'});}if(!story||typeof story!=='object'||Array.isArray(story))return apiJson(res,400,{error:'بيانات القصة غير صالحة'});a.stories=a.stories||{};a.stories[lobbyId]=story;a.storyUpdatedAt=Date.now();saveAccounts();apiJson(res,200,{ok:true,savedAt:a.storyUpdatedAt});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
+ if(url.pathname==='/api/auth/me'&&req.method==='GET'){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');const id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'انتهت الجلسة'});return true;}apiJson(res,200,{ok:true,account:accountPublic(a)});return true;}
+ if(url.pathname==='/api/health'&&req.method==='GET'){const mem=process.memoryUsage();apiJson(res,shuttingDown?503:200,{ok:!shuttingDown,status:shuttingDown?'shutting_down':'online',version:'53.0.0',websocket:'/ws',authentication:'accounts',persistentStorageConfigured:!!process.env.DATA_DIR,lobbies:Object.keys(lobbies).length,onlinePlayers:clients.size,maxConnections:MAX_CONNECTIONS,connectionCapacity:Math.max(0,MAX_CONNECTIONS-clients.size),uptime:Math.floor(process.uptime()),memory:{rss:mem.rss,heapUsed:mem.heapUsed,heapTotal:mem.heapTotal},});return true;}
+>>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
  if(url.pathname==='/api/lobbies'&&req.method==='GET'){try{ensureAvailableLobby();}catch(e){} const q=String(url.searchParams.get('q')||'').trim().toLowerCase();let list=Object.values(lobbies).filter(l=>!l.private).map(publicLobby);if(q)list=list.filter(l=>l.id.toLowerCase().includes(q)||l.name.toLowerCase().includes(q));apiJson(res,200,{lobbies:list});return true;}
  // Lobby provisioning is deliberately server-admin-only; there is no in-game create endpoint.
  if(url.pathname==='/api/admin/lobbies'&&req.method==='POST'){if(!process.env.ADMIN_API_KEY||!safeSecretEqual(req.headers['x-admin-key'],process.env.ADMIN_API_KEY)){apiJson(res,403,{error:'غير مصرح'});return true;}
@@ -83,16 +105,27 @@ function loadData() {
   for (const id in WORLDS) {
     worlds[id] = (w && w[id]) ? w[id] : { edits: {}, doors: {}, time: 400 };
     worlds[id].edits = worlds[id].edits || {}; worlds[id].doors = worlds[id].doors || {};
+<<<<<<< HEAD
     worlds[id].tribes = worlds[id].tribes || {}; worlds[id].crops=worlds[id].crops||{};worlds[id].chestData=worlds[id].chestData||{};worlds[id].furnaceData=worlds[id].furnaceData||{};worlds[id].players = new Map();
     playersDb[id] = (p && p[id]) ? p[id] : {};
   }
   for(const [lid,l] of Object.entries(lobbies)){const id='lobby:'+lid;const base=WORLDS[l.worldId||'island']||WORLDS.island;WORLDS[id]={name:l.name,icon:'🏝️',seed:(base.seed+Number(lid)*7919)>>>0,type:base.type,kit:base.kit||null};worlds[id]=(w&&w[id])?w[id]:{edits:{},doors:{},time:400};worlds[id].edits=worlds[id].edits||{};worlds[id].doors=worlds[id].doors||{};worlds[id].tribes=worlds[id].tribes||{};worlds[id].crops=worlds[id].crops||{};worlds[id].chestData=worlds[id].chestData||{};worlds[id].furnaceData=worlds[id].furnaceData||{};worlds[id].players=new Map();playersDb[id]=(p&&p[id])?p[id]:{};}
+=======
+    worlds[id].tribes = worlds[id].tribes || {}; worlds[id].crops=worlds[id].crops||{};worlds[id].chestData=worlds[id].chestData||{};worlds[id].furnaceData=worlds[id].furnaceData||{};worlds[id].mobs=worlds[id].mobs||{};worlds[id].players = new Map();
+    playersDb[id] = (p && p[id]) ? p[id] : {};
+  }
+  for(const [lid,l] of Object.entries(lobbies)){const id='lobby:'+lid;const base=WORLDS[l.worldId||'island']||WORLDS.island;WORLDS[id]={name:l.name,icon:'🏝️',seed:(base.seed+Number(lid)*7919)>>>0,type:base.type,kit:base.kit||null};worlds[id]=(w&&w[id])?w[id]:{edits:{},doors:{},time:400};worlds[id].edits=worlds[id].edits||{};worlds[id].doors=worlds[id].doors||{};worlds[id].tribes=worlds[id].tribes||{};worlds[id].crops=worlds[id].crops||{};worlds[id].chestData=worlds[id].chestData||{};worlds[id].furnaceData=worlds[id].furnaceData||{};worlds[id].mobs=worlds[id].mobs||{};worlds[id].players=new Map();playersDb[id]=(p&&p[id])?p[id]:{};}
+>>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
 }
 function saveData() {
   try {
     const w = {}, pd = {};
     for (const id in worlds) { w[id] = { edits: worlds[id].edits, doors: worlds[id].doors, time: worlds[id].time,
+<<<<<<< HEAD
         spawn: worlds[id].spawn || null, tribes: worlds[id].tribes || {}, crops:worlds[id].crops||{}, chestData:worlds[id].chestData||{}, furnaceData:worlds[id].furnaceData||{} }; pd[id] = playersDb[id]; }
+=======
+        spawn: worlds[id].spawn || null, tribes: worlds[id].tribes || {}, crops:worlds[id].crops||{}, chestData:worlds[id].chestData||{}, furnaceData:worlds[id].furnaceData||{}, mobs:worlds[id].mobs||{} }; pd[id] = playersDb[id]; }
+>>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
     atomicWriteJson(path.join(DATA_DIR, 'worlds.json'), w);
     atomicWriteJson(path.join(DATA_DIR, 'players.json'), pd);
   } catch (e) { console.error('[save]', e.message); }
@@ -254,10 +287,12 @@ function handleMessage(c, s, msg) {
   if (t === 'info') { const list={}; for(const [id,l] of Object.entries(lobbies)) list[id]={online:true,players:l.players.size,max:l.max,name:l.name,private:l.private,mode:l.mode}; sendTo(s,{t:'info',worlds:list,lobbies:Object.values(lobbies).filter(l=>!l.private).map(publicLobby)}); return; }
   if (t === 'join') {
     if(c.joined){sendTo(s,{t:'error',msg:'تم إرسال طلب دخول بالفعل'});return;}
-    const guestId=String(msg.guestId||'');
-    if(!/^[A-Za-z0-9_-]{12,80}$/.test(guestId)){sendTo(s,{t:'error',msg:'تعذر التحقق من هوية اللاعب المؤقتة. حدّث الصفحة.'});s.end();return;}
-    // A reconnect with the same browser guest ID replaces its old session before capacity checks.
-    for(const [oldSocket,oldClient] of clients){if(oldSocket!==s&&oldClient.accountId===guestId){clients.delete(oldSocket);try{oldSocket.destroy();}catch(_){}onLeave(oldClient);}}
+    const authId=resolveSession(msg.token),guestId=String(msg.guestId||'');
+    const accountId=authId||( /^[A-Za-z0-9_-]{12,80}$/.test(guestId)?guestId:null );
+    const account=authId?accounts[authId]:null;
+    if(!accountId){sendTo(s,{t:'error',msg:'سجّل الدخول أو حدّث الصفحة للعب كضيف.'});s.end();return;}
+    // Reconnects replace the previous active socket for the same account/device.
+    for(const [oldSocket,oldClient] of clients){if(oldSocket!==s&&oldClient.accountId===accountId){clients.delete(oldSocket);try{oldSocket.destroy();}catch(_){}onLeave(oldClient);}}
     let lobbyId=String(msg.world||'');let lobby=lobbies[lobbyId];
     if(!lobby){sendTo(s,{t:'error',msg:'هذه الردهة غير موجودة'});s.end();return;}
     if(lobby.private){const supplied=String(msg.invite||''),expected=String(lobby.inviteCode||'');const a=Buffer.from(supplied),b=Buffer.from(expected);if(!expected||a.length!==b.length||!crypto.timingSafeEqual(a,b)){sendTo(s,{t:'error',msg:'هذه ردهة خاصة وتحتاج رمز الدعوة الصحيح'});s.end();return;}}
@@ -270,22 +305,28 @@ function handleMessage(c, s, msg) {
     const wid='lobby:'+lobbyId;const w=worlds[wid];
     if(!w){sendTo(s,{t:'error',msg:'تعذر تحميل عالم الردهة. أعد المحاولة.'});s.end();return;}
 
-    let name = String(msg.name || 'مغامر').replace(/[^\p{L}\p{N}_ -]/gu,'').trim().slice(0,16) || 'مغامر';
+    let name = account ? account.name : (String(msg.name || 'مغامر').replace(/[^\p{L}\p{N}_ -]/gu,'').trim().slice(0,16) || 'مغامر');
     const base = name; let n = 2;
     while (w.players.has(name)) name = base + '#' + (n++);   // unique names per world
-    c.world = wid; c.lobbyId=lobbyId; c.accountId=guestId; c.name = name; c.joined=true; lobby.players.set(name,c.id); w.players.set(name, c.id);
+    c.world = wid; c.lobbyId=lobbyId; c.accountId=accountId; c.name = name; c.skin=Math.max(0,Math.min(6,Number(msg.skin)||0)); c.joined=true; lobby.players.set(name,c.id); w.players.set(name, c.id);
     const others = [];
     for (const [nm, id] of w.players) {
       if (nm === name) continue;
       let cc = null; for (const v of clients.values()) if (v.id === id) { cc = v; break; }
       others.push({ id, name: nm, skin: cc ? cc.skin || 0 : 0, x: cc ? cc.x || 0 : 0, y: cc ? cc.y || 0 : 0, face: 1 });
     }
-    sendTo(s, { t: 'welcome', id: c.id, world: wid, lobbyId, accountId:guestId, name, worldName: lobby.name,
+    sendTo(s, { t: 'welcome', id: c.id, world: wid, lobbyId, accountId, name, authenticated:!!account, worldName: lobby.name,
       seed: WORLDS[wid].seed, type: WORLDS[wid].type,
       edits: w.edits, doors: w.doors, time: w.time, spawn: w.spawn || null,
+<<<<<<< HEAD
       tribe: tribeSummary(tribeFor(w,guestId)), tribes: Object.values(w.tribes||{}).map(tribeSummary),
       crops:w.crops||{},chestData:w.chestData||{},furnaceData:w.furnaceData||{},
       kit: WORLDS[wid].kit || null, inv: playersDb[wid][guestId] || null, story: (playersDb[wid][guestId] || {}).story || null, players: others });
+=======
+      tribe: tribeSummary(tribeFor(w,accountId)), tribes: Object.values(w.tribes||{}).map(tribeSummary),
+      crops:w.crops||{},chestData:w.chestData||{},furnaceData:w.furnaceData||{}, mobs:Object.values(w.mobs||{}).slice(0,300),
+      kit: WORLDS[wid].kit || null, inv: playersDb[wid][accountId] || null, story: (account&&account.stories&&account.stories[lobbyId]) || (playersDb[wid][accountId] || {}).story || null, players: others });
+>>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
     broadcastWorld(wid, { t: 'player:join', id: c.id, name, skin: c.skin || 0 }, s);
     console.log('[join]', name, '-> lobby #' + lobbyId, '(' + lobby.players.size + '/' + lobby.max + ')');
     // Keep one persistent, non-full public lobby available; create the next ID only when all existing public lobbies are full.
@@ -330,20 +371,36 @@ function handleMessage(c, s, msg) {
   }
   if (t === 'mobs') {
     if (overRate(c, s, 'mobs', 6)) return;
-    const list = Array.isArray(msg.list) ? msg.list.slice(0, 40).filter(m => m && typeof m.id === 'string' && m.id.length <= 48 && Number.isFinite(+m.x) && Number.isFinite(+m.y) && Math.abs(+m.x) < 1e7 && Math.abs(+m.y) < 1e7).map(m => ({ id: m.id, type: String(m.type || '').slice(0, 20), x: Math.round(+m.x), y: Math.round(+m.y), face: m.face > 0 ? 1 : -1, hp: Math.max(0, Math.min(1000, +m.hp || 0)) })) : [];
+    const list = Array.isArray(msg.list) ? msg.list.slice(0, 40).filter(m => m && typeof m.id === 'string' && m.id.length <= 48 && ((m.id.startsWith(c.id+'-'))||(w.mobs&&w.mobs[m.id]&&w.mobs[m.id].ownerAccountId===c.accountId)) && Number.isFinite(+m.x) && Number.isFinite(+m.y) && Math.abs(+m.x) < 1e7 && Math.abs(+m.y) < 1e7).map(m => ({ id: m.id, type: String(m.type || '').slice(0, 24), x: Math.round(+m.x), y: Math.round(+m.y), face: m.face > 0 ? 1 : -1, hp: Math.max(0, Math.min(1000, +m.hp || 0)), maxHp:Math.max(1,Math.min(1000,+m.maxHp||24)), tamed:!!m.tamed, baby:!!m.baby, sitting:!!m.sitting })) : [];
+    w.mobs=w.mobs||{};for(const m of list){const old=w.mobs[m.id]||{};w.mobs[m.id]=Object.assign({},old,m,{ownerAccountId:c.accountId,updatedAt:Date.now()});}
+    if(Date.now()-(w.mobSaveAt||0)>5000){w.mobSaveAt=Date.now();scheduleSave();}
     broadcastWorld(c.world, { t: 'mobs', list }, s);
     return;
   }
   if (t === 'mob:spawn') {
     if (overRate(c, s, 'mspawn', 10)) return;
-    if (!msg.mob || typeof msg.mob.id !== 'string' || msg.mob.id.length > 48) return;
+    if (!msg.mob || typeof msg.mob.id !== 'string' || msg.mob.id.length > 48 || !msg.mob.id.startsWith(c.id+'-')) return;
     const mx = Number(msg.mob.x), my = Number(msg.mob.y);
     if (!Number.isFinite(mx) || !Number.isFinite(my) || Math.abs(mx) > 1e7 || Math.abs(my) > 1e7) return;
-    broadcastWorld(c.world, { t: 'mob:spawn', mob: { id: msg.mob.id, type: String(msg.mob.type).slice(0, 20), profession: msg.mob.profession, x: Math.round(mx), y: Math.round(my) } }, s);
+    const mob={id:msg.mob.id,type:String(msg.mob.type).slice(0,24),profession:String(msg.mob.profession||'').slice(0,24),x:Math.round(mx),y:Math.round(my),face:msg.mob.face<0?-1:1,hp:Math.max(1,Math.min(1000,Number(msg.mob.hp)||24)),maxHp:Math.max(1,Math.min(1000,Number(msg.mob.maxHp)||24)),tamed:!!msg.mob.tamed,baby:!!msg.mob.baby,grow:Math.max(0,Math.min(86400,Number(msg.mob.grow)||0)),sitting:!!msg.mob.sitting,ownerAccountId:c.accountId,updatedAt:Date.now()};
+    w.mobs=w.mobs||{};if(Object.keys(w.mobs).length>=300){const oldest=Object.values(w.mobs).sort((a,b)=>(a.updatedAt||0)-(b.updatedAt||0))[0];if(oldest)delete w.mobs[oldest.id];}w.mobs[mob.id]=mob;scheduleSave();
+    broadcastWorld(c.world, { t: 'mob:spawn', mob }, s);
     return;
   }
   if (t === 'mob:death') {
-    broadcastWorld(c.world, { t: 'mob:death', id: String(msg.id).slice(0, 48) }, s);
+    const mid=String(msg.id||'').slice(0,48);if(w.mobs)delete w.mobs[mid];scheduleSave();
+    broadcastWorld(c.world, { t: 'mob:death', id: mid }, s);
+    return;
+  }
+  if (t === 'mob:state') {
+    if(overRate(c,s,'mobstate',12))return;const mid=String(msg.id||'').slice(0,48),old=w.mobs&&w.mobs[mid],src=msg.state||{};if(!old||old.ownerAccountId!==c.accountId)return;
+    const state={tamed:!!src.tamed,baby:!!src.baby,sitting:!!src.sitting,grow:Math.max(0,Math.min(86400,Number(src.grow)||0)),love:Math.max(0,Math.min(30,Number(src.love)||0)),bcd:Math.max(0,Math.min(86400,Number(src.bcd)||0)),hp:Math.max(0,Math.min(1000,Number(src.hp)||old.hp||1)),x:Number.isFinite(+src.x)?Math.round(+src.x):old.x,y:Number.isFinite(+src.y)?Math.round(+src.y):old.y,face:src.face<0?-1:1,updatedAt:Date.now()};Object.assign(old,state);scheduleSave();broadcastWorld(c.world,{t:'mob:state',id:mid,state},s);return;
+  }
+  if (t === 'mob:hit') {  // V49: relay damage dealt to a mob so every player's copy of it stays in sync
+    if (overRate(c, s, 'mhit', 12)) return;
+    const mid = String(msg.id || '').slice(0, 48), dmg = Number(msg.dmg), kx = Number(msg.kx);
+    if (!mid || !Number.isFinite(dmg) || dmg <= 0 || dmg > 60) return;
+    broadcastWorld(c.world, { t: 'mob:hit', id: mid, dmg, kx: Number.isFinite(kx) ? Math.max(-400, Math.min(400, kx)) : 0 }, s);
     return;
   }
   if (t === 'mob:hit') {  // V49: relay damage dealt to a mob so every player's copy of it stays in sync
@@ -366,29 +423,60 @@ function handleMessage(c, s, msg) {
       const v = msg.equipment && msg.equipment[sl];
       eq[sl] = typeof v === 'string' ? v.slice(0, 40) : null;
     });
-    playersDb[c.world][c.accountId] = Object.assign({}, playersDb[c.world][c.accountId] || {}, { items: inv, equipment: eq });
+    const old=playersDb[c.world][c.accountId]||{},src=msg.stats&&typeof msg.stats==='object'?msg.stats:{};
+    const stats={hp:Math.max(0,Math.min(100,Number(src.hp)||0)),food:Math.max(0,Math.min(100,Number(src.food)||0)),thirst:Math.max(0,Math.min(100,Number(src.thirst)||0)),poison:Math.max(0,Math.min(100,Number(src.poison)||0)),xp:Math.max(0,Math.min(10000000,Math.floor(Number(src.xp)||0))),level:Math.max(1,Math.min(10000,Math.floor(Number(src.level)||1))),skin:Math.max(0,Math.min(6,Math.floor(Number(src.skin)||0)))};
+    const dur={};for(const [k,v] of Object.entries(msg.durability||{}).slice(0,100)){const n=Number(v);if(/^[a-z0-9_]{1,40}$/i.test(k)&&Number.isFinite(n)&&n>=0&&n<=100000)dur[k]=n;}
+    const ench={};for(const [k,v] of Object.entries(msg.enchantments||{}).slice(0,100)){if(!/^[a-z0-9_]{1,40}$/i.test(k)||!v||typeof v!=='object')continue;ench[k]={};for(const [kind,level] of Object.entries(v).slice(0,8)){const n=Math.floor(Number(level));if(['efficiency','sharpness','protection','unbreaking'].includes(kind)&&n>=1&&n<=5)ench[k][kind]=n;}}
+    const bs=msg.bedSpawn&&typeof msg.bedSpawn==='object'&&Number.isFinite(Number(msg.bedSpawn.x))&&Number.isFinite(Number(msg.bedSpawn.y))?{x:Number(msg.bedSpawn.x),y:Number(msg.bedSpawn.y)}:old.bedSpawn||null;
+    playersDb[c.world][c.accountId]=Object.assign({},old,{items:inv,equipment:eq,stats,durability:dur,enchantments:ench,bedSpawn:bs});
     saveData();return;
   }
-  if (t === 'story:sync') { // Per-player progression snapshot; bounded and isolated from other players.
+  if (t === 'story:sync') { // Full bounded per-player story snapshot; retain every quest/portal field.
     if (overRate(c, s, 'story', 2)) return;
     let raw; try { raw = JSON.stringify(msg.story || {}); } catch (_) { return; }
-    if (raw.length > 16000) return;
-    const src = msg.story && typeof msg.story === 'object' ? msg.story : {};
-    const stage = ['normal','nether','end'].includes(src.stage) ? src.stage : 'normal';
-    const towerFloor = Math.max(0, Math.min(20, Math.floor(Number(src.towerFloor) || 0)));
-    const cleared = Array.isArray(src.towerCleared) ? [...new Set(src.towerCleared.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 20))] : [];
-    const old = playersDb[c.world][c.accountId] || {};
-    old.story = { stage, towerFloor, towerCleared: cleared,
-      portal: { grown: !!(src.portal && src.portal.grown), active: !!(src.portal && src.portal.active) },
-      compressed: src.compressed && typeof src.compressed === 'object' ? {
-        wood: !!src.compressed.wood, stone: !!src.compressed.stone, metal: !!src.compressed.metal, diamond: !!src.compressed.diamond } : {},
-      dragon: src.dragon && typeof src.dragon === 'object' ? {
-        hp: Math.max(0, Math.min(1200, Number(src.dragon.hp) || 0)), phase: Math.max(1, Math.min(3, Number(src.dragon.phase) || 1)),
-        crystals: Math.max(0, Math.min(10, Math.floor(Number(src.dragon.crystals) || 0))), defeated: !!src.dragon.defeated } : {} };
-    playersDb[c.world][c.accountId] = old;
-    sendTo(s, { t: 'story:ack' });saveData();
+    if (raw.length > 24000) return;
+    let src;try{src=JSON.parse(raw);}catch(_){return;}
+    if(!src||typeof src!=='object'||Array.isArray(src))return;
+    const allowed=['stage','portal','returnPoint','towerFloor','towerCleared','towerBoss','secret','compressed','endGate','dragon','worldSnapshots','portalSites','towerExit','towerReturnPos','padV','ignite','tableX','tableY'];
+    const snapshot={};for(const key of allowed)if(Object.prototype.hasOwnProperty.call(src,key))snapshot[key]=src[key];
+    if(!['normal','nether','end'].includes(snapshot.stage))snapshot.stage='normal';
+    snapshot.towerFloor=Math.max(0,Math.min(20,Math.floor(Number(snapshot.towerFloor)||0)));
+    snapshot.towerCleared=Array.isArray(snapshot.towerCleared)?[...new Set(snapshot.towerCleared.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=20))]:[];
+    if(snapshot.dragon&&typeof snapshot.dragon==='object'){snapshot.dragon.hp=Math.max(0,Math.min(1200,Number(snapshot.dragon.hp)||0));snapshot.dragon.phase=Math.max(1,Math.min(3,Number(snapshot.dragon.phase)||1));snapshot.dragon.crystals=Math.max(0,Math.min(10,Math.floor(Number(snapshot.dragon.crystals)||0)));snapshot.dragon.defeated=!!snapshot.dragon.defeated;}
+    const old=playersDb[c.world][c.accountId]||{};old.story=snapshot;playersDb[c.world][c.accountId]=old;
+    sendTo(s,{t:'story:ack'});saveData();return;
+  }
+
+
+  if (t === 'world:sync') {
+    if(overRate(c,s,'worldSync',2))return;
+    let raw;try{raw=JSON.stringify({crops:msg.crops||{},chestData:msg.chestData||{},furnaceData:msg.furnaceData||{}});}catch(_){return;}
+    if(raw.length>26000)return;
+    const cropOut={},chestOut={},furnaceOut={};
+    for(const [key,v] of Object.entries(msg.crops||{}).slice(0,500)){
+      if(!/^[-0-9,]{1,32}$/.test(key)||!v||typeof v!=='object')continue;
+      const kind=String(v.kind||'wheat').slice(0,24);cropOut[key]={x:Number(v.x)||0,y:Number(v.y)||0,soilX:Number(v.soilX)||0,soilY:Number(v.soilY)||0,kind,at:Math.max(0,Number(v.at)||0),stage:Math.max(0,Math.min(3,Number(v.stage)||0))};
+    }
+    for(const [key,v] of Object.entries(msg.chestData||{}).slice(0,500)){
+      if(!/^[-0-9,]{1,32}$/.test(key)||!v||typeof v!=='object')continue;
+      const box={};for(const [item,count] of Object.entries(v).slice(0,80)){const n=Math.floor(Number(count));if(/^[a-z0-9_]{1,32}$/i.test(item)&&Number.isFinite(n)&&n>0&&n<=9999)box[item]=n;}chestOut[key]=box;
+    }
+    for(const [key,v] of Object.entries(msg.furnaceData||{}).slice(0,300)){
+      if(!/^[-0-9,]{1,32}$/.test(key)||!v||typeof v!=='object')continue;
+      const outputs={};for(const [item,count] of Object.entries(v.outputs||{}).slice(0,40)){const n=Math.floor(Number(count));if(/^[a-z0-9_]{1,32}$/i.test(item)&&Number.isFinite(n)&&n>0&&n<=9999)outputs[item]=n;}
+      const queue=Array.isArray(v.queue)?v.queue.slice(0,40).map(q=>({out:String(q.out||'').slice(0,32)})).filter(q=>/^[a-z0-9_]{1,32}$/i.test(q.out)):[];
+      furnaceOut[key]={raw:Math.max(0,Math.min(9999,Number(v.raw)||0)),fuel:Math.max(0,Math.min(9999,Number(v.fuel)||0)),cooked:Math.max(0,Math.min(9999,Number(v.cooked)||0)),progress:Math.max(0,Math.min(5,Number(v.progress)||0)),running:!!v.running,queue,outputs};
+    }
+    w.crops=cropOut;w.chestData=chestOut;w.furnaceData=furnaceOut;scheduleSave();
+    broadcastWorld(c.world,{t:'world:sync',crops:w.crops,chestData:w.chestData,furnaceData:w.furnaceData},s);return;
+  }
+
+  if (t === 'position:init') {
+    const x=Number(msg.x),y=Number(msg.y);if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e7||Math.abs(y)>1e8)return;
+    if(!w.spawn){w.spawn={x,y};scheduleSave();}
     return;
   }
+<<<<<<< HEAD
 
 
   if (t === 'world:sync') {
@@ -427,6 +515,21 @@ function handleMessage(c, s, msg) {
     if(!dest||!Number.isFinite(+dest.x)||!Number.isFinite(+dest.y)){sendTo(s,{t:'teleport:result',ok:false,reason:t==='teleport:spawn'?'لم يتم تحديد سبون الردهة بعد':'الموقع المحفوظ غير موجود'});return;}
     c.x=+dest.x;c.y=+dest.y;rec.position={x:c.x,y:c.y};scheduleSave();
     sendTo(s,{t:'teleport:result',ok:true,x:c.x,y:c.y,kind:t==='teleport:spawn'?'spawn':'home',name:cleanLabel(msg.name,24)});return;
+=======
+  if (t === 'teleport:spawn' || t === 'teleport:home' || t === 'teleport:random') {
+    if(overRate(c,s,'teleport',3))return;
+    const rec=playerRecord(c);let dest=null;
+    if(t==='teleport:random'){const direction=Math.random()<.5?-1:1,offset=(180+Math.floor(Math.random()*321))*TILE_SIZE;dest={x:Math.max(0,Math.min(2000000*TILE_SIZE,(Number(c.x)||0)+direction*offset)),y:Number(c.y)||((H-20)*TILE_SIZE)};}
+    else if(t==='teleport:spawn'){ 
+      dest=w.spawn;
+      if(!dest&&rec.position&&Number.isFinite(+rec.position.x)&&Number.isFinite(+rec.position.y))dest=w.spawn={x:+rec.position.x,y:+rec.position.y};
+      if(!dest&&Number.isFinite(c.x)&&Number.isFinite(c.y))dest=w.spawn={x:c.x,y:c.y};
+      if(dest)scheduleSave();
+    } else {const key=cleanLabel(msg.name,24);dest=rec.homes&&rec.homes[key];}
+    if(!dest||!Number.isFinite(+dest.x)||!Number.isFinite(+dest.y)){sendTo(s,{t:'teleport:result',ok:false,reason:t==='teleport:spawn'?'لم يتم تحديد سبون الردهة بعد':'الموقع المحفوظ غير موجود'});return;}
+    c.x=+dest.x;c.y=+dest.y;rec.position={x:c.x,y:c.y};scheduleSave();
+    sendTo(s,{t:'teleport:result',ok:true,x:c.x,y:c.y,kind:t==='teleport:spawn'?'spawn':t==='teleport:random'?'random':'home',name:cleanLabel(msg.name,24)});return;
+>>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   }
   if (t === 'home:set') {
     const name=cleanLabel(msg.name,24),x=Number(msg.x),y=Number(msg.y);if(!name||!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e7||Math.abs(y)>1e8)return;
@@ -456,6 +559,19 @@ function handleMessage(c, s, msg) {
     sendTo(targetSocket,{t:'tribe:invite',tribe:{id:tribe.id,name:tribe.name,inviter:c.name}});
     saveData();sendTo(s,{t:'tribe:result',ok:true,reason:'تم إرسال الدعوة'});return;
   }
+<<<<<<< HEAD
+=======
+  if (t === 'tribe:join') {
+    if(overRate(c,s,'tribeJoin',3))return;
+    const id=String(msg.id||'').slice(0,40),tribe=w.tribes&&w.tribes[id];
+    if(!tribe){sendTo(s,{t:'tribe:result',ok:false,reason:'القبيلة غير موجودة'});return;}
+    if(tribeFor(w,c.accountId)){sendTo(s,{t:'tribe:result',ok:false,reason:'أنت عضو في قبيلة بالفعل'});return;}
+    if(Object.keys(tribe.members||{}).length>=20){sendTo(s,{t:'tribe:result',ok:false,reason:'القبيلة وصلت إلى الحد الأقصى 20 عضوًا'});return;}
+    tribe.members[c.accountId]={name:c.name,role:'member'};saveData();
+    sendTo(s,{t:'tribe:result',ok:true,tribe:tribeSummary(tribe),reason:'انضممت إلى القبيلة بنجاح'});
+    broadcastWorld(c.world,{t:'tribes:data',tribes:Object.values(w.tribes).map(tribeSummary)});return;
+  }
+>>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   if (t === 'tribe:accept') {
     const id=String(msg.id||''),tribe=w.tribes&&w.tribes[id];if(!tribe||!tribe.invites||!tribe.invites[c.accountId]){sendTo(s,{t:'tribe:result',ok:false,reason:'الدعوة غير موجودة أو انتهت'});return;}
     if(tribeFor(w,c.accountId)){sendTo(s,{t:'tribe:result',ok:false,reason:'أنت عضو في قبيلة بالفعل'});return;}
@@ -493,8 +609,14 @@ function handleMessage(c, s, msg) {
     if (overRate(c, s, 'chat', 3)) return;
     const txt = String(msg.text || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120);
     if (!txt) return;
-    // Include the sender so their own message appears in the chat window.
-    broadcastWorld(c.world, { t: 'chat', id: c.id, name: c.name, text: txt });
+    const mode=msg.mode==='tribe'?'tribe':'nearby',packet={t:'chat',id:c.id,name:c.name,text:txt,mode};
+    if(mode==='tribe'){
+      const tribe=tribeFor(w,c.accountId);if(!tribe){sendTo(s,{t:'chat:notice',text:'يجب أن تكون عضوًا في قبيلة لاستخدام دردشة القبيلة'});return;}
+      for(const [sock,cl] of clients)if(cl.world===c.world&&tribe.members[cl.accountId])sendTo(sock,packet);
+    }else{
+      // Ten blocks = 320 world pixels. Server positions are authoritative.
+      for(const [sock,cl] of clients)if(cl.world===c.world&&Math.hypot((cl.x||0)-(c.x||0),(cl.y||0)-(c.y||0))<=TILE_SIZE*10)sendTo(sock,packet);
+    }
     return;
   }
   if (t === 'sleep') {
@@ -529,12 +651,16 @@ function onLeave(c) {
 }
 
 server.listen(PORT, '0.0.0.0', () => {
+<<<<<<< HEAD
   console.log('ISLAND SURVIVAL V50 server running');
+=======
+  console.log('ISLAND SURVIVAL V53 server running');
+>>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   console.log('  HTTP + WS : ws://0.0.0.0:' + PORT + '/ws');
   console.log('  Worlds    : ' + Object.keys(WORLDS).join(', '));
   console.log('  Max/lobby : ' + DEFAULT_LOBBY_CAPACITY);
   console.log('  Max sockets: ' + MAX_CONNECTIONS);
   console.log('  Lobbies   : ' + Object.keys(lobbies).length + ' (dynamic registry)');
-  console.log('  Auth      : disabled (guest multiplayer)');
+  console.log('  Auth      : persistent accounts (scrypt + bearer sessions)');
   console.log('  Data dir  : ' + DATA_DIR);
 });

@@ -1,13 +1,22 @@
 {
   "name": "island-survival",
+<<<<<<< HEAD
   "version": "50.0.0",
   "description": "ISLAND SURVIVAL V50 - visual upgrade isolated lobby worlds, tribes, store and teleport systems",
+=======
+  "version": "53.0.0",
+  "description": "ISLAND SURVIVAL V53 - improved movement, mobs, pets and persistent multiplayer animals",
+>>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
     "check": "node --check server/server.js && npm run check:client",
     "check:client": "node scripts/check-client.js",
+<<<<<<< HEAD
     "test": "node scripts/combat-mining-test.js && node scripts/smoke-test.js",
+=======
+    "test": "node scripts/combat-mining-test.js && node scripts/smoke-test.js && node scripts/v53-feature-test.js",
+>>>>>>> 674f730 (Upload ISLAND SURVIVAL V53)
     "test:rules": "node scripts/combat-mining-test.js",
     "test:e2e": "node scripts/e2e-browser-test.js"
   },
