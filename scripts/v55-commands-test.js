@@ -1,0 +1,23 @@
+'use strict';
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
+const server=fs.readFileSync(path.join(__dirname,'../server/server.js'),'utf8');
+for(const command of ['help','gamemode','give','heal','food','time','weather','tp','kill','clear','spawn','save'])
+  assert(html.includes("cmd==='"+command+"'")||html.includes("cmd==='"+command+"'"),'missing command '+command);
+assert(html.includes("case 'cmd:auth'"),'client must receive login result');
+assert(html.includes("sendMsg({t:'cmd:login',password})"),'client must send password login');
+assert(server.includes("if (t === 'cmd:login')"),'server must process password login');
+assert(server.includes("if (t === 'cmd:give')"),'server must process /give');
+assert(server.includes('!c.commandAuthed'),'server must protect /give behind command login');
+assert(html.includes("sendMsg({t:'cmd:give',item:key,count})"),'multiplayer /give must be server-authoritative');
+assert(html.includes("case 'cmd:give:result'"),'client must apply authoritative give response');
+assert(server.includes("if (t === 'cmd:give')"),'server must process /give');
+assert(server.includes('!c.commandAuthed'),'server must protect /give behind command login');
+assert(html.includes("sendMsg({t:'cmd:give',item:key,count})"),'multiplayer /give must be server-authoritative');
+assert(html.includes("case 'cmd:give:result'"),'client must apply authoritative give response');
+assert(server.includes("COMMAND_PASSWORD = String(process.env.COMMAND_PASSWORD || process.env.ADMIN_PASSWORD || 'Millk1353')"),'server default password and environment override must be configured');
+assert(server.includes("c.commandAuthed=safeSecretEqual(supplied,COMMAND_PASSWORD)"),'password must be checked on server');
+assert(html.includes("if(netConnected&&!commandAuthed)"),'multiplayer commands must require login');
+assert(html.includes("if(!netConnected&&cmd==='login')"),'solo must not require password');
+assert(html.includes("commandGameMode==='creative'"),'creative mode must bypass item consumption');
+console.log('V56 command checks passed: shared chat parser, survival/creative/adventure, give/heal/food/time/weather/tp/kill/clear/spawn/save, and server password gate.');

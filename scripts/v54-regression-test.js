@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
+const server=fs.readFileSync(path.join(__dirname,'../server/server.js'),'utf8');
+assert(html.includes("left:10px;right:auto;top:124px"),'chat button must not cover right-side hunger/health HUD');
+assert(html.includes("left:10px;right:auto;top:168px"),'chat panel must be moved to the left');
+assert(html.includes("id=\"leaveWorldBtn\""),'settings must contain a leave-world button');
+assert(html.includes("function leaveCurrentWorld()"),'leave-world action must exist');
+assert(html.includes("panel.querySelector('#leaveWorldBtn').onclick=leaveCurrentWorld"),'leave-world button must be wired');
+assert(html.includes("mh.hp=Number.isFinite(+msg.hp)?Math.max(0,+msg.hp)"),'remote mob hit must apply server HP including zero');
+assert(server.includes("const hp = Math.max(0, Math.min(maxHp, currentHp - dmg));"),'server must calculate mob HP');
+assert(server.includes("if (hp <= 0)"),'server must remove dead mobs');
+assert(html.includes("const predators=mobs.filter"),'animals must detect nearby hostile mobs');
+assert(html.includes("const edge=!solidFor"),'animals must avoid walking off edges');
+assert(html.includes("if(swimming){const swimArm="),'swimming arms must animate');
+console.log('V54 regression checks passed: HUD placement, leave-world, authoritative mob HP/death, animal AI and swimming animation.');

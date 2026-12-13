@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const root=path.join(__dirname,'..');
+const server=fs.readFileSync(path.join(root,'server/server.js'),'utf8');
+const env=fs.readFileSync(path.join(root,'.env.example'),'utf8');
+const html=fs.readFileSync(path.join(root,'public/index.html'),'utf8');
+assert(server.includes("|| 'Millk1353'"),'default command password missing');
+assert(server.includes('safeSecretEqual(supplied,COMMAND_PASSWORD)'),'constant-time command password check missing');
+assert(env.includes('COMMAND_PASSWORD=Millk1353'),'environment template password missing');
+assert(server.includes("file+'.bak'"),'backup recovery missing');
+assert(server.includes('fs.fsyncSync(fd)'),'file fsync missing');
+assert(server.includes('setInterval(saveData, 30000)'),'periodic save missing');
+assert(server.includes("t === 'block'") && server.includes('scheduleSave();'),'block edit persistence missing');
+assert(html.includes('moonX=') && html.includes('sunProgress='),'moving sun/moon sky missing');
+assert(html.includes('layered, softly shaded pixel-world clouds'),'enhanced clouds missing');
+console.log('V57 config/persistence/sky checks: PASS');

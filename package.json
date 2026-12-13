@@ -1,0 +1,18 @@
+{
+  "name": "island-survival",
+  "version": "57.0.0",
+  "description": "ISLAND SURVIVAL V57 - command password, recoverable persistent world storage, enhanced sky",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "check": "node --check server/server.js && npm run check:client",
+    "check:client": "node scripts/check-client.js",
+    "test": "node scripts/combat-mining-test.js && node scripts/smoke-test.js && node scripts/v53-feature-test.js && node scripts/v54-regression-test.js && node scripts/v55-commands-test.js && node scripts/v57-config-test.js",
+    "test:rules": "node scripts/combat-mining-test.js",
+    "test:e2e": "node scripts/e2e-browser-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
