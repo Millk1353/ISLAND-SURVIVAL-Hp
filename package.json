@@ -1,7 +1,7 @@
 {
   "name": "island-survival",
-  "version": "57.0.0",
-  "description": "ISLAND SURVIVAL V57 - command password, recoverable persistent world storage, enhanced sky",
+  "version": "58.0.0",
+  "description": "ISLAND SURVIVAL V58 - PostgreSQL durable world storage, multiplayer sync, spawn protection",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
@@ -14,5 +14,8 @@
   "engines": {
     "node": ">=18"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
 }

@@ -80,3 +80,7 @@
 ### IMPORTANT: persistent hosting storage
 
 Code-level saving cannot prevent a hosting provider from deleting an ephemeral container filesystem. On Render or another container host, attach a persistent disk and set `DATA_DIR` to its mount path (the example uses `/app/data`). Keep that disk attached during redeploys. If `DATA_DIR` is not configured, the server logs a warning because local container storage may be reset by the provider.
+
+
+## V58: Enzonic PostgreSQL persistence
+Attach a PostgreSQL database to the project in Enzonic Deploy (Settings → Databases). Enzonic must expose the connection string as `DATABASE_URL`. V58 uses the `pg` package and creates `island_survival_state` automatically. On an empty database it imports the existing local JSON snapshots once; on later boots PostgreSQL is restored before the HTTP/WebSocket server starts. Do not detach or reset the database after migration. Confirm `/api/health` reports `storage: "postgresql"` and `persistentStorageConfigured: true` after deployment. Spawn protection denies block placement within 10 tiles of each lobby's saved spawn.
