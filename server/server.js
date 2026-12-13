@@ -1,5 +1,5 @@
 // ============================================================================
-// ISLAND SURVIVAL V58 — Persistent Accounts + Multiplayer Server (Node.js, zero dependencies)
+// ISLAND SURVIVAL V59 — Persistent Accounts + Multiplayer Server (Node.js, zero dependencies)
 // Real-time WebSocket relay + authoritative world state for dynamic lobby architecture.
 // Run:  node server/server.js   (or: npm start)
 // Env:  PORT (default 8080), MAX_PLAYERS (default 20 per world)
@@ -39,6 +39,7 @@ const playersDb = {}; // world -> { playerName -> {items, equipment} }
 // PostgreSQL is the authoritative durable store when DATABASE_URL is attached by Enzonic.
 let pgPool = null;
 let pgReady = false;
+let pgLoadedState = null;
 let pgWriteChain = Promise.resolve();
 let pgWriteTimer = null;
 let pgWritePending = false;
@@ -95,7 +96,7 @@ async function initializePostgres(){
   await pgPool.query('CREATE TABLE IF NOT EXISTS island_survival_state (state_key TEXT PRIMARY KEY, payload JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())');
   const result=await pgPool.query('SELECT state_key,payload FROM island_survival_state');
   const stored={}; for(const row of result.rows) stored[row.state_key]=row.payload;
-  const dataDir=DATA_DIR; fs.mkdirSync(dataDir,{recursive:true});
+  const dataDir=DATA_DIR;
   if(Object.keys(stored).length===0){
     // One-time migration: seed PostgreSQL from existing JSON files; never overwrite non-empty DB state.
     const local={
@@ -116,15 +117,18 @@ async function initializePostgres(){
     Object.assign(stored,local);
     console.log('[postgres] Initial migration from local JSON completed.');
   }else{
-    for(const [key,file] of [['worlds',path.join(dataDir,'worlds.json')],['players',path.join(dataDir,'players.json')],['lobbies',LOBBY_FILE],['accounts',ACCOUNTS_FILE]]){
-      if(Object.prototype.hasOwnProperty.call(stored,key)) atomicWriteJson(file,stored[key]);
-    }
-    console.log('[postgres] Existing database state restored.');
+    console.log('[postgres] Existing database state loaded directly; filesystem restore skipped.');
   }
+  pgLoadedState = {
+    worlds: stored.worlds || {},
+    players: stored.players || {},
+    lobbies: stored.lobbies || {},
+    accounts: stored.accounts || {}
+  };
   for(const key of Object.keys(accounts)) delete accounts[key];
-  Object.assign(accounts,stored.accounts||readJson(ACCOUNTS_FILE,{}));
+  Object.assign(accounts,pgLoadedState.accounts);
   pgReady=true;
-  console.log('[postgres] Durable PostgreSQL storage is active.');
+  console.log('[postgres] Durable PostgreSQL storage is active; PostgreSQL is authoritative.');
 }
 
 function readJson(file, fallback){
@@ -160,11 +164,11 @@ function atomicWriteJson(file, value){
   }
 }
 function cleanAccountName(v){return String(v||'').trim().normalize('NFKC').replace(/[^\p{L}\p{N}_-]/gu,'').slice(0,20);}
-function saveAccounts(){try{atomicWriteJson(ACCOUNTS_FILE,accounts);queuePostgresSave();}catch(e){console.error('[accounts-save]',e.message);}}
+function saveAccounts(){try{if(pgReady){pgLoadedState=pgLoadedState||{worlds:{},players:{},lobbies:{},accounts:{}};pgLoadedState.accounts=accounts;queuePostgresSave();}else atomicWriteJson(ACCOUNTS_FILE,accounts);}catch(e){console.error('[accounts-save]',e.message);}}
 function issueSession(accountId){const token=crypto.randomBytes(32).toString('base64url'),hash=crypto.createHash('sha256').update(token).digest('hex'),a=accounts[accountId];if(a){a.sessions=Array.isArray(a.sessions)?a.sessions:[];a.sessions=a.sessions.filter(x=>x&&x.expires>Date.now()).concat([{hash,expires:Date.now()+365*86400000}]).slice(-8);saveAccounts();}return token;}
 function resolveSession(token){if(!token)return null;const hash=crypto.createHash('sha256').update(String(token)).digest('hex');for(const [id,a] of Object.entries(accounts)){if((a.sessions||[]).some(x=>x&&x.expires>Date.now()&&safeSecretEqual(hash,x.hash))||(a.tokenHash&&a.tokenExpires>Date.now()&&safeSecretEqual(hash,a.tokenHash)))return id;}return null;}
 function accountPublic(a){return {id:a.id,name:a.name,createdAt:a.createdAt};}
-function saveLobbies(){try{const out={};for(const [id,l] of Object.entries(lobbies))out[id]={id:l.id,name:l.name,mode:l.mode,private:l.private,inviteCode:l.private?l.inviteCode:null,max:l.max,mods:l.mods||[],owner:l.owner,createdAt:l.createdAt,worldId:l.worldId||'island'};atomicWriteJson(LOBBY_FILE,out);queuePostgresSave();}catch(e){console.error('[lobbies-save]',e.message);}}
+function saveLobbies(){try{const out={};for(const [id,l] of Object.entries(lobbies))out[id]={id:l.id,name:l.name,mode:l.mode,private:l.private,inviteCode:l.private?l.inviteCode:null,max:l.max,mods:l.mods||[],owner:l.owner,createdAt:l.createdAt,worldId:l.worldId||'island'};if(pgReady){pgLoadedState=pgLoadedState||{worlds:{},players:{},lobbies:{},accounts:{}};pgLoadedState.lobbies=out;queuePostgresSave();}else atomicWriteJson(LOBBY_FILE,out);}catch(e){console.error('[lobbies-save]',e.message);}}
 function publicLobby(l){return {id:l.id,name:l.name,mode:l.mode,private:!!l.private,players:l.players?l.players.size:0,max:l.max,mods:l.mods||[],status:'online'};}
 function makeLobby(id,name,mode='survival',isPrivate=false,max=DEFAULT_LOBBY_CAPACITY){return {id,name,mode,private:isPrivate,inviteCode:isPrivate?crypto.randomBytes(12).toString('base64url'):null,max:Math.max(2,Math.min(100,Number(max)||DEFAULT_LOBBY_CAPACITY)),mods:[],owner:null,createdAt:Date.now(),players:new Map(),worldId:'island',edits:{},doors:{},time:400};}
 function nextLobbyId(){return String(Math.max(0,...Object.keys(lobbies).map(x=>Number(x)||0))+1).padStart(3,'0');}
@@ -191,7 +195,7 @@ function handleApi(req,res,url){
  if(url.pathname==='/api/account/solo'&&(req.method==='GET'||req.method==='POST')){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,''),id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'سجّل الدخول أولاً'});return true;}if(req.method==='GET'){apiJson(res,200,{ok:true,saves:a.soloSaves||{},slots:a.soloSlots||[]});return true;}readBody(req).then(body=>{const key=String(body.key||'').slice(0,120),raw=JSON.stringify(body.save||null);if(!/^[A-Za-z0-9_-]{8,120}$/.test(key))return apiJson(res,400,{error:'معرّف العالم غير صالح'});if(raw.length>1500000)return apiJson(res,413,{error:'حجم حفظ عالم السولو أكبر من الحد المسموح'});let parsed;try{parsed=JSON.parse(raw);}catch(_){return apiJson(res,400,{error:'بيانات الحفظ غير صالحة'});}if(parsed!==null&&(!parsed||typeof parsed!=='object'||!parsed.player))return apiJson(res,400,{error:'ملف العالم غير مكتمل'});a.soloSaves=a.soloSaves||{};a.soloSaves[key]=parsed;a.soloSlots=Array.isArray(body.slots)?body.slots.slice(0,20).filter(x=>x&&typeof x.key==='string'&&x.key===key).concat((a.soloSlots||[]).filter(x=>x.key!==key)).slice(0,20):(a.soloSlots||[]);a.soloUpdatedAt=Date.now();saveAccounts();apiJson(res,200,{ok:true,savedAt:a.soloUpdatedAt});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
  if(url.pathname==='/api/account/story'&&(req.method==='GET'||req.method==='POST')){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,''),id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'سجّل الدخول أولاً'});return true;}if(req.method==='GET'){const lobbyId=String(url.searchParams.get('lobby')||'').slice(0,12);apiJson(res,200,{ok:true,story:(a.stories||{})[lobbyId]||null});return true;}readBody(req).then(body=>{const lobbyId=String(body.lobbyId||'').slice(0,12);if(!/^\d{3,12}$/.test(lobbyId)||!lobbies[lobbyId])return apiJson(res,400,{error:'رقم الردهة غير صالح'});let raw;try{raw=JSON.stringify(body.story||{});}catch(_){return apiJson(res,400,{error:'بيانات القصة غير صالحة'});}if(raw.length>1450000)return apiJson(res,413,{error:'حجم تقدم القصة تجاوز الحد المسموح'});let story;try{story=JSON.parse(raw);}catch(_){return apiJson(res,400,{error:'بيانات القصة غير صالحة'});}if(!story||typeof story!=='object'||Array.isArray(story))return apiJson(res,400,{error:'بيانات القصة غير صالحة'});a.stories=a.stories||{};a.stories[lobbyId]=story;a.storyUpdatedAt=Date.now();saveAccounts();apiJson(res,200,{ok:true,savedAt:a.storyUpdatedAt});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
  if(url.pathname==='/api/auth/me'&&req.method==='GET'){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');const id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'انتهت الجلسة'});return true;}apiJson(res,200,{ok:true,account:accountPublic(a)});return true;}
- if(url.pathname==='/api/health'&&req.method==='GET'){const mem=process.memoryUsage();apiJson(res,shuttingDown?503:200,{ok:!shuttingDown,status:shuttingDown?'shutting_down':'online',version:'58.0.0',websocket:'/ws',authentication:'accounts',persistentStorageConfigured:!!(process.env.DATABASE_URL||process.env.DATA_DIR),storage:process.env.DATABASE_URL?'postgresql':'local-json',spawnProtectionRadius:10,lobbies:Object.keys(lobbies).length,onlinePlayers:clients.size,maxConnections:MAX_CONNECTIONS,connectionCapacity:Math.max(0,MAX_CONNECTIONS-clients.size),uptime:Math.floor(process.uptime()),memory:{rss:mem.rss,heapUsed:mem.heapUsed,heapTotal:mem.heapTotal},});return true;}
+ if(url.pathname==='/api/health'&&req.method==='GET'){const mem=process.memoryUsage();apiJson(res,shuttingDown?503:200,{ok:!shuttingDown,status:shuttingDown?'shutting_down':'online',version:'59.0.0',websocket:'/ws',authentication:'accounts',persistentStorageConfigured:!!(process.env.DATABASE_URL||process.env.DATA_DIR),storage:pgReady?'postgresql':'local-json',postgresConnected:!!pgReady,spawnProtectionRadius:10,lobbies:Object.keys(lobbies).length,onlinePlayers:clients.size,maxConnections:MAX_CONNECTIONS,connectionCapacity:Math.max(0,MAX_CONNECTIONS-clients.size),uptime:Math.floor(process.uptime()),memory:{rss:mem.rss,heapUsed:mem.heapUsed,heapTotal:mem.heapTotal},});return true;}
  if(url.pathname==='/api/lobbies'&&req.method==='GET'){try{ensureAvailableLobby();}catch(e){} const q=String(url.searchParams.get('q')||'').trim().toLowerCase();let list=Object.values(lobbies).filter(l=>!l.private).map(publicLobby);if(q)list=list.filter(l=>l.id.toLowerCase().includes(q)||l.name.toLowerCase().includes(q));apiJson(res,200,{lobbies:list});return true;}
  // Lobby provisioning is deliberately server-admin-only; there is no in-game create endpoint.
  if(url.pathname==='/api/admin/lobbies'&&req.method==='POST'){if(!process.env.ADMIN_API_KEY||!safeSecretEqual(req.headers['x-admin-key'],process.env.ADMIN_API_KEY)){apiJson(res,403,{error:'غير مصرح'});return true;}
@@ -204,13 +208,17 @@ function handleApi(req,res,url){
  return false;
 }
 function loadData() {
-  try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {}
-  const savedLobbies=readJson(LOBBY_FILE,{});
+  const savedLobbies = pgReady && pgLoadedState ? pgLoadedState.lobbies : readJson(LOBBY_FILE,{});
   for(const [id,v] of Object.entries(savedLobbies)){const l=Object.assign(makeLobby(id,v.name,v.mode,v.private,v.max),v,{players:new Map()});if(l.private&&!l.inviteCode)l.inviteCode=crypto.randomBytes(12).toString('base64url');lobbies[id]=l;}
   if(!Object.keys(lobbies).length){const id='001';lobbies[id]=makeLobby(id,'ردهة 001','survival',false,DEFAULT_LOBBY_CAPACITY);}
   let w = null, p = null;
-  try { w = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'worlds.json'), 'utf8')); } catch (e) {}
-  try { p = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'players.json'), 'utf8')); } catch (e) {}
+  if (pgReady && pgLoadedState) {
+    w = pgLoadedState.worlds || {};
+    p = pgLoadedState.players || {};
+  } else {
+    try { w = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'worlds.json'), 'utf8')); } catch (e) {}
+    try { p = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'players.json'), 'utf8')); } catch (e) {}
+  }
   for (const id in WORLDS) {
     worlds[id] = (w && w[id]) ? w[id] : { edits: {}, doors: {}, time: 400 };
     worlds[id].edits = worlds[id].edits || {}; worlds[id].doors = worlds[id].doors || {};
@@ -224,8 +232,15 @@ function saveData() {
     const w = {}, pd = {};
     for (const id in worlds) { w[id] = { edits: worlds[id].edits, doors: worlds[id].doors, time: worlds[id].time,
         spawn: worlds[id].spawn || null, tribes: worlds[id].tribes || {}, crops:worlds[id].crops||{}, chestData:worlds[id].chestData||{}, furnaceData:worlds[id].furnaceData||{}, mobs:worlds[id].mobs||{} }; pd[id] = playersDb[id]; }
-    atomicWriteJson(path.join(DATA_DIR, 'worlds.json'), w);
-    atomicWriteJson(path.join(DATA_DIR, 'players.json'), pd); queuePostgresSave();
+    if (pgReady) {
+      pgLoadedState = pgLoadedState || {worlds:{},players:{},lobbies:{},accounts:{}};
+      pgLoadedState.worlds = w;
+      pgLoadedState.players = pd;
+      queuePostgresSave();
+    } else {
+      atomicWriteJson(path.join(DATA_DIR, 'worlds.json'), w);
+      atomicWriteJson(path.join(DATA_DIR, 'players.json'), pd);
+    }
   } catch (e) { console.error('[save]', e.message); }
 }
 // Persist world edits shortly after changes, not only on the 60-second interval.
@@ -747,7 +762,7 @@ async function bootServer(){
   loadData();
   if(!pgPool) console.warn('[storage] WARNING: PostgreSQL is not attached; redeploy persistence is not guaranteed.');
   server.listen(PORT, '0.0.0.0', () => {
-  console.log('ISLAND SURVIVAL V58 server running');
+  console.log('ISLAND SURVIVAL V59 server running');
   console.log('  HTTP + WS : ws://0.0.0.0:' + PORT + '/ws');
   console.log('  Worlds    : ' + Object.keys(WORLDS).join(', '));
   console.log('  Max/lobby : ' + DEFAULT_LOBBY_CAPACITY);

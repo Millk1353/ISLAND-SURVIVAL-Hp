@@ -1,7 +1,7 @@
 {
   "name": "island-survival",
-  "version": "58.0.0",
-  "description": "ISLAND SURVIVAL V58 - PostgreSQL durable world storage, multiplayer sync, spawn protection",
+  "version": "59.0.0",
+  "description": "ISLAND SURVIVAL V59 - PostgreSQL-only durable storage on hosted deployments",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
