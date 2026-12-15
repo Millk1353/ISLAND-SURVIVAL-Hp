@@ -61,7 +61,7 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
  try {
   startServer();
   let health=await waitReady();
-  if(!health.data.ok||health.data.version!=='59.0.0'||!health.data.persistentStorageConfigured)throw Error('health endpoint or persistent storage indicator failed');
+  if(!health.data.ok||health.data.version!=='60.0.0'||!health.data.persistentStorageConfigured)throw Error('health endpoint or persistent storage indicator failed');
   const registered=await request('/api/auth/register','POST',{name:'حساب_اختبار',password:'strong-pass-52'});
   if(registered.status!==201||!registered.data.token||registered.data.account?.name!=='حساب_اختبار')throw Error('account registration failed: '+JSON.stringify(registered.data));
   let authToken=registered.data.token;const accountId=registered.data.account.id;

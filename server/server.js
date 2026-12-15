@@ -1,5 +1,5 @@
 // ============================================================================
-// ISLAND SURVIVAL V59 — Persistent Accounts + Multiplayer Server (Node.js, zero dependencies)
+// ISLAND SURVIVAL V60 — Authoritative Block Rejection + Persistent Accounts (Node.js, zero dependencies)
 // Real-time WebSocket relay + authoritative world state for dynamic lobby architecture.
 // Run:  node server/server.js   (or: npm start)
 // Env:  PORT (default 8080), MAX_PLAYERS (default 20 per world)
@@ -195,7 +195,7 @@ function handleApi(req,res,url){
  if(url.pathname==='/api/account/solo'&&(req.method==='GET'||req.method==='POST')){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,''),id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'سجّل الدخول أولاً'});return true;}if(req.method==='GET'){apiJson(res,200,{ok:true,saves:a.soloSaves||{},slots:a.soloSlots||[]});return true;}readBody(req).then(body=>{const key=String(body.key||'').slice(0,120),raw=JSON.stringify(body.save||null);if(!/^[A-Za-z0-9_-]{8,120}$/.test(key))return apiJson(res,400,{error:'معرّف العالم غير صالح'});if(raw.length>1500000)return apiJson(res,413,{error:'حجم حفظ عالم السولو أكبر من الحد المسموح'});let parsed;try{parsed=JSON.parse(raw);}catch(_){return apiJson(res,400,{error:'بيانات الحفظ غير صالحة'});}if(parsed!==null&&(!parsed||typeof parsed!=='object'||!parsed.player))return apiJson(res,400,{error:'ملف العالم غير مكتمل'});a.soloSaves=a.soloSaves||{};a.soloSaves[key]=parsed;a.soloSlots=Array.isArray(body.slots)?body.slots.slice(0,20).filter(x=>x&&typeof x.key==='string'&&x.key===key).concat((a.soloSlots||[]).filter(x=>x.key!==key)).slice(0,20):(a.soloSlots||[]);a.soloUpdatedAt=Date.now();saveAccounts();apiJson(res,200,{ok:true,savedAt:a.soloUpdatedAt});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
  if(url.pathname==='/api/account/story'&&(req.method==='GET'||req.method==='POST')){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,''),id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'سجّل الدخول أولاً'});return true;}if(req.method==='GET'){const lobbyId=String(url.searchParams.get('lobby')||'').slice(0,12);apiJson(res,200,{ok:true,story:(a.stories||{})[lobbyId]||null});return true;}readBody(req).then(body=>{const lobbyId=String(body.lobbyId||'').slice(0,12);if(!/^\d{3,12}$/.test(lobbyId)||!lobbies[lobbyId])return apiJson(res,400,{error:'رقم الردهة غير صالح'});let raw;try{raw=JSON.stringify(body.story||{});}catch(_){return apiJson(res,400,{error:'بيانات القصة غير صالحة'});}if(raw.length>1450000)return apiJson(res,413,{error:'حجم تقدم القصة تجاوز الحد المسموح'});let story;try{story=JSON.parse(raw);}catch(_){return apiJson(res,400,{error:'بيانات القصة غير صالحة'});}if(!story||typeof story!=='object'||Array.isArray(story))return apiJson(res,400,{error:'بيانات القصة غير صالحة'});a.stories=a.stories||{};a.stories[lobbyId]=story;a.storyUpdatedAt=Date.now();saveAccounts();apiJson(res,200,{ok:true,savedAt:a.storyUpdatedAt});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
  if(url.pathname==='/api/auth/me'&&req.method==='GET'){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');const id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'انتهت الجلسة'});return true;}apiJson(res,200,{ok:true,account:accountPublic(a)});return true;}
- if(url.pathname==='/api/health'&&req.method==='GET'){const mem=process.memoryUsage();apiJson(res,shuttingDown?503:200,{ok:!shuttingDown,status:shuttingDown?'shutting_down':'online',version:'59.0.0',websocket:'/ws',authentication:'accounts',persistentStorageConfigured:!!(process.env.DATABASE_URL||process.env.DATA_DIR),storage:pgReady?'postgresql':'local-json',postgresConnected:!!pgReady,spawnProtectionRadius:10,lobbies:Object.keys(lobbies).length,onlinePlayers:clients.size,maxConnections:MAX_CONNECTIONS,connectionCapacity:Math.max(0,MAX_CONNECTIONS-clients.size),uptime:Math.floor(process.uptime()),memory:{rss:mem.rss,heapUsed:mem.heapUsed,heapTotal:mem.heapTotal},});return true;}
+ if(url.pathname==='/api/health'&&req.method==='GET'){const mem=process.memoryUsage();apiJson(res,shuttingDown?503:200,{ok:!shuttingDown,status:shuttingDown?'shutting_down':'online',version:'60.0.0',websocket:'/ws',authentication:'accounts',persistentStorageConfigured:!!(process.env.DATABASE_URL||process.env.DATA_DIR),storage:pgReady?'postgresql':'local-json',postgresConnected:!!pgReady,spawnProtectionRadius:10,lobbies:Object.keys(lobbies).length,onlinePlayers:clients.size,maxConnections:MAX_CONNECTIONS,connectionCapacity:Math.max(0,MAX_CONNECTIONS-clients.size),uptime:Math.floor(process.uptime()),memory:{rss:mem.rss,heapUsed:mem.heapUsed,heapTotal:mem.heapTotal},});return true;}
  if(url.pathname==='/api/lobbies'&&req.method==='GET'){try{ensureAvailableLobby();}catch(e){} const q=String(url.searchParams.get('q')||'').trim().toLowerCase();let list=Object.values(lobbies).filter(l=>!l.private).map(publicLobby);if(q)list=list.filter(l=>l.id.toLowerCase().includes(q)||l.name.toLowerCase().includes(q));apiJson(res,200,{lobbies:list});return true;}
  // Lobby provisioning is deliberately server-admin-only; there is no in-game create endpoint.
  if(url.pathname==='/api/admin/lobbies'&&req.method==='POST'){if(!process.env.ADMIN_API_KEY||!safeSecretEqual(req.headers['x-admin-key'],process.env.ADMIN_API_KEY)){apiJson(res,403,{error:'غير مصرح'});return true;}
@@ -456,16 +456,26 @@ function handleMessage(c, s, msg) {
   }
   if (t === 'block') {  // server-authoritative tile edits
     const x = msg.x | 0, y = msg.y | 0, tile = msg.tile | 0;
-    if (Math.abs(x) > 2000000 || y < 0 || y >= H || tile < 0 || tile > MAX_TILE_ID) return;
-    // Reject remote edits outside the player's reachable interaction radius.
-    if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || Math.hypot((x + .5) * TILE_SIZE - c.x, (y + .5) * TILE_SIZE - c.y) > MAX_EDIT_REACH * TILE_SIZE) return;
+    const rejectBlock = (reason) => {
+      const cx = Math.floor(x / CH), i = y * CH + (x & (CH - 1));
+      const previous = w.edits && w.edits[cx] && Object.prototype.hasOwnProperty.call(w.edits[cx], i) ? w.edits[cx][i] : null;
+      sendTo(s, { t: 'block:reject', x, y, tile: previous, reason });
+    };
+    if (Math.abs(x) > 2000000 || y < 0 || y >= H || tile < 0 || tile > MAX_TILE_ID) {
+      rejectBlock('تعديل البلوك غير صالح وتم إرجاعه.'); return;
+    }
+    // Reject remote edits outside the player's reachable interaction radius and
+    // explicitly roll back the optimistic client-side tile change.
+    if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || Math.hypot((x + .5) * TILE_SIZE - c.x, (y + .5) * TILE_SIZE - c.y) > MAX_EDIT_REACH * TILE_SIZE) {
+      rejectBlock('أنت بعيد عن مكان التعديل؛ تم إرجاع البلوك.'); return;
+    }
     // Protect the spawn build zone: placing blocks within 10 tiles is denied; mining remains allowed.
     if (tile > 0 && w.spawn && Number.isFinite(+w.spawn.x) && Number.isFinite(+w.spawn.y) &&
         Math.hypot((x + .5) * TILE_SIZE - (+w.spawn.x), (y + .5) * TILE_SIZE - (+w.spawn.y)) < TILE_SIZE * 10) {
-      sendTo(s,{t:'notice',message:'ممنوع البناء داخل منطقة حماية السبون (10 بلوكات).'});
+      rejectBlock('ممنوع البناء داخل منطقة حماية السبون (10 بلوكات).');
       return;
     }
-    if (overRate(c, s, 'block', 20)) return;
+    if (overRate(c, s, 'block', 20)) { rejectBlock('طلبات البناء سريعة جدًا؛ تم إرجاع آخر بلوك.'); return; }
     const cx = Math.floor(x / CH), i = y * CH + (x & (CH - 1));
     (w.edits[cx] = w.edits[cx] || {})[i] = tile;
     scheduleSave();
@@ -762,7 +772,7 @@ async function bootServer(){
   loadData();
   if(!pgPool) console.warn('[storage] WARNING: PostgreSQL is not attached; redeploy persistence is not guaranteed.');
   server.listen(PORT, '0.0.0.0', () => {
-  console.log('ISLAND SURVIVAL V59 server running');
+  console.log('ISLAND SURVIVAL V60 server running');
   console.log('  HTTP + WS : ws://0.0.0.0:' + PORT + '/ws');
   console.log('  Worlds    : ' + Object.keys(WORLDS).join(', '));
   console.log('  Max/lobby : ' + DEFAULT_LOBBY_CAPACITY);

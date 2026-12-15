@@ -13,7 +13,7 @@ const checks=[
  ['server random teleport route',/t==='teleport:random'/.test(server)],
  ['persistent server mob snapshots',/mobs:worlds\[id\]\.mobs/.test(server)&&/mobs:Object\.values\(w\.mobs\|\|\{\}\)/.test(server)],
  ['server persists pet state',/if \(t === 'mob:state'\)/.test(server)&&/ownerAccountId:c\.accountId/.test(server)],
- ['health reports persistent disk configuration',/persistentStorageConfigured:!!process\.env\.DATA_DIR/.test(server)],
+ ['health reports persistent disk configuration',/persistentStorageConfigured:!!\(process\.env\.DATABASE_URL\|\|process\.env\.DATA_DIR\)/.test(server)],
  ['visual menu refinements',/id="v53-polish"/.test(html)]
 ];
 for(const [name,ok] of checks){if(!ok){console.error('FAIL '+name);process.exitCode=1}else console.log('PASS '+name)}

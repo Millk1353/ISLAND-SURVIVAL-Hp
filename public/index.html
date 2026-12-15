@@ -2528,6 +2528,13 @@ function onNetMessage(ev){let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
   case 'player:leave':netPlayers.delete(msg.id);refreshPlist();say('👋 غادر السيرفر: '+(msg.name||''));break;
   case 'state':{const p=netPlayers.get(msg.id);if(p){p.tx=msg.x;p.ty=msg.y;p.face=msg.face;p.skin=msg.skin|0;p.anim=msg.anim}break}
   case 'block':{applyingRemote=true;setTile(msg.x,msg.y,msg.tile);applyingRemote=false;break}
+  case 'block:reject':{
+   const rx=msg.x|0,ry=msg.y|0,cx=Math.floor(rx/CH),ri=ry*CH+(rx&(CH-1));
+   if(msg.tile===null||msg.tile===undefined){if(edits[cx]){delete edits[cx][ri];if(!Object.keys(edits[cx]).length)delete edits[cx];}}
+   else{edits[cx]=edits[cx]||{};edits[cx][ri]=msg.tile|0;}
+   chunks.delete(cx);getChunk(cx);
+   if(msg.reason)say('⚠️ '+msg.reason);
+   break}
   case 'door':{const k=msg.x+','+msg.y;doorData[k]=doorData[k]||{};doorData[k].open=!!msg.open;sfx('place');break}
   case 'world:sync':crops=msg.crops||{};chestData=msg.chestData||{};furnaceData=msg.furnaceData||{};break
   case 'mob:spawn':{if(!msg.mob||typeof msg.mob.id!=='string')break;if(mobs.some(mm=>mm.id===msg.mob.id))break;const hostile=HOSTILE2.includes(msg.mob.type);const sx=Number.isFinite(+msg.mob.x)?+msg.mob.x:player.x,sy=Number.isFinite(+msg.mob.y)?+msg.mob.y:player.y;if(Math.abs(sx-player.x)>TILE*80||Math.abs(sy-player.y)>TILE*40)break;mobs.push({id:msg.mob.id,type:msg.mob.type,x:sx,y:sy,vx:0,vy:0,face:msg.mob.face<0?-1:1,hp:+msg.mob.hp|| (hostile?24:12),maxHp:+msg.mob.maxHp||(hostile?24:12),hostile,tamed:!!msg.mob.tamed,baby:!!msg.mob.baby,grow:+msg.mob.grow||0,sitting:!!msg.mob.sitting,ownerAccountId:msg.mob.ownerAccountId,age:0,attack:0,remote:true,profession:msg.mob.profession});break}

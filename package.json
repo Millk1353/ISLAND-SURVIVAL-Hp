@@ -1,7 +1,7 @@
 {
   "name": "island-survival",
-  "version": "59.0.0",
-  "description": "ISLAND SURVIVAL V59 - PostgreSQL-only durable storage on hosted deployments",
+  "version": "60.0.0",
+  "description": "ISLAND SURVIVAL V60 - authoritative block rejection and PostgreSQL persistence durable storage on hosted deployments",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
