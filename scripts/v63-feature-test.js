@@ -4,7 +4,7 @@ const html=fs.readFileSync(path.join(__dirname,'..','public','index.html'),'utf8
 const server=fs.readFileSync(path.join(__dirname,'..','server','server.js'),'utf8');
 const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,'..','package.json'),'utf8'));
 const checks=[
- ['V63 version',pkg.version==='63.0.0'&&/version:'63\.0\.0'/.test(server)],
+ ['V64 version',pkg.version==='64.0.0'&&/version:'64\.0\.0'/.test(server)],
  ['natural generated logs pass through and player-placed logs are solid',/function isPlayerPlacedBlock/.test(html)&&/edits\[cx\].*===t/.test(html)],
  ['villagers have home positions and day/night routine',/homeX,homeY/.test(html)&&/nightNow/.test(html)&&/m\.runHome/.test(html)],
  ['villagers flee hostile mobs and navigate around obstacles',/m\.panic=3/.test(html)&&/solidFor\(tileAt\(ahead/.test(html)],
