@@ -1,5 +1,5 @@
 // ============================================================================
-// ISLAND SURVIVAL V67 — Android viewport and account connection fixes (Node.js, zero dependencies)
+// ISLAND SURVIVAL V60 — Authoritative Block Rejection + Persistent Accounts (Node.js, zero dependencies)
 // Real-time WebSocket relay + authoritative world state for dynamic lobby architecture.
 // Run:  node server/server.js   (or: npm start)
 // Env:  PORT (default 8080), MAX_PLAYERS (default 20 per world)
@@ -54,7 +54,7 @@ function postgresSnapshot(){
   const w={}, pd={};
   for(const id of Object.keys(worlds)){
     const x=worlds[id]||{};
-    w[id]={edits:x.edits||{},doors:x.doors||{},time:x.time,spawn:x.spawn||null,tribes:x.tribes||{},crops:x.crops||{},chestData:x.chestData||{},furnaceData:x.furnaceData||{},mobs:x.mobs||{},dataRevision:Math.max(0,Number(x.dataRevision)||0)};
+    w[id]={edits:x.edits||{},doors:x.doors||{},time:x.time,spawn:x.spawn||null,tribes:x.tribes||{},crops:x.crops||{},chestData:x.chestData||{},furnaceData:x.furnaceData||{},mobs:x.mobs||{}};
     pd[id]=playersDb[id]||{};
   }
   const lb={};
@@ -167,7 +167,7 @@ function cleanAccountName(v){return String(v||'').trim().normalize('NFKC').repla
 function saveAccounts(){try{if(pgReady){pgLoadedState=pgLoadedState||{worlds:{},players:{},lobbies:{},accounts:{}};pgLoadedState.accounts=accounts;queuePostgresSave();}else atomicWriteJson(ACCOUNTS_FILE,accounts);}catch(e){console.error('[accounts-save]',e.message);}}
 function issueSession(accountId){const token=crypto.randomBytes(32).toString('base64url'),hash=crypto.createHash('sha256').update(token).digest('hex'),a=accounts[accountId];if(a){a.sessions=Array.isArray(a.sessions)?a.sessions:[];a.sessions=a.sessions.filter(x=>x&&x.expires>Date.now()).concat([{hash,expires:Date.now()+365*86400000}]).slice(-8);saveAccounts();}return token;}
 function resolveSession(token){if(!token)return null;const hash=crypto.createHash('sha256').update(String(token)).digest('hex');for(const [id,a] of Object.entries(accounts)){if((a.sessions||[]).some(x=>x&&x.expires>Date.now()&&safeSecretEqual(hash,x.hash))||(a.tokenHash&&a.tokenExpires>Date.now()&&safeSecretEqual(hash,a.tokenHash)))return id;}return null;}
-function accountPublic(a){return {id:a.id,name:a.name,createdAt:a.createdAt,level:Math.max(1,Math.floor(Number(a.level)||1)),xp:Math.max(0,Math.floor(Number(a.xp)||0))};}
+function accountPublic(a){return {id:a.id,name:a.name,createdAt:a.createdAt};}
 function saveLobbies(){try{const out={};for(const [id,l] of Object.entries(lobbies))out[id]={id:l.id,name:l.name,mode:l.mode,private:l.private,inviteCode:l.private?l.inviteCode:null,max:l.max,mods:l.mods||[],owner:l.owner,createdAt:l.createdAt,worldId:l.worldId||'island'};if(pgReady){pgLoadedState=pgLoadedState||{worlds:{},players:{},lobbies:{},accounts:{}};pgLoadedState.lobbies=out;queuePostgresSave();}else atomicWriteJson(LOBBY_FILE,out);}catch(e){console.error('[lobbies-save]',e.message);}}
 function publicLobby(l){return {id:l.id,name:l.name,mode:l.mode,private:!!l.private,players:l.players?l.players.size:0,max:l.max,mods:l.mods||[],status:'online'};}
 function makeLobby(id,name,mode='survival',isPrivate=false,max=DEFAULT_LOBBY_CAPACITY){return {id,name,mode,private:isPrivate,inviteCode:isPrivate?crypto.randomBytes(12).toString('base64url'):null,max:Math.max(2,Math.min(100,Number(max)||DEFAULT_LOBBY_CAPACITY)),mods:[],owner:null,createdAt:Date.now(),players:new Map(),worldId:'island',edits:{},doors:{},time:400};}
@@ -185,19 +185,18 @@ function ensureAvailableLobby(){
   return createPersistentLobby(nextLobbyId());
 }
 function apiJson(res,status,obj){const b=Buffer.from(JSON.stringify(obj));res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type, Authorization, x-admin-key','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Content-Length':b.length});res.end(b);}
-function readBody(req){return new Promise((resolve,reject)=>{let b='',done=false;const finish=(err,value)=>{if(done)return;done=true;clearTimeout(timer);if(err)reject(err);else resolve(value);};const timer=setTimeout(()=>finish(new Error('انتهت مهلة استقبال بيانات الطلب')),8000);req.on('data',c=>{if(done)return;b+=c;if(b.length>1600000){finish(new Error('body too large'));req.resume();}});req.on('end',()=>{if(done)return;try{finish(null,JSON.parse(b||'{}'));}catch(_){finish(new Error('invalid json'));}});req.on('aborted',()=>finish(new Error('تم إلغاء الطلب قبل اكتمال إرساله')));req.on('error',e=>finish(e));});}
+function readBody(req){return new Promise((resolve,reject)=>{let b='';req.on('data',c=>{b+=c;if(b.length>1600000)reject(new Error('body too large'));});req.on('end',()=>{try{resolve(JSON.parse(b||'{}'));}catch(_){reject(new Error('invalid json'));}});});}
 function handleApi(req,res,url){
  if(shuttingDown){apiJson(res,503,{error:'الخادم يستعد للإغلاق، حاول بعد لحظات'});return true;}
  if(req.method==='OPTIONS'){apiJson(res,204,{});return true;}
  if(url.pathname==='/api/auth/register'&&req.method==='POST'){readBody(req).then(body=>{const name=cleanAccountName(body.name),password=String(body.password||'');if(name.length<3||name.length>20)return apiJson(res,400,{error:'الاسم يجب أن يكون من 3 إلى 20 حرفًا أو رقمًا'});if(password.length<6||password.length>128)return apiJson(res,400,{error:'كلمة السر يجب ألا تقل عن 6 أحرف'});const key=name.toLocaleLowerCase();if(Object.values(accounts).some(a=>a.name.toLocaleLowerCase()===key))return apiJson(res,409,{error:'اسم الحساب مستخدم بالفعل'});const id='acc_'+crypto.randomBytes(12).toString('hex'),salt=crypto.randomBytes(16).toString('hex'),hash=crypto.scryptSync(password,salt,64).toString('hex');const a={id,name,salt,hash,createdAt:Date.now()};accounts[id]=a;saveAccounts();const token=issueSession(id);apiJson(res,201,{ok:true,token,account:accountPublic(a)});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
  if(url.pathname==='/api/auth/login'&&req.method==='POST'){readBody(req).then(body=>{const name=cleanAccountName(body.name),password=String(body.password||''),a=Object.values(accounts).find(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase());if(!a||password.length>128)return apiJson(res,401,{error:'الاسم أو كلمة السر غير صحيحة'});const hash=crypto.scryptSync(password,a.salt,64).toString('hex');if(!safeSecretEqual(hash,a.hash))return apiJson(res,401,{error:'الاسم أو كلمة السر غير صحيحة'});const token=issueSession(a.id);apiJson(res,200,{ok:true,token,account:accountPublic(a)});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
  if(url.pathname==='/api/auth/logout'&&req.method==='POST'){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,''),hash=crypto.createHash('sha256').update(token).digest('hex'),id=resolveSession(token),a=id&&accounts[id];if(a){a.sessions=(a.sessions||[]).filter(x=>!safeSecretEqual(hash,x.hash));if(a.tokenHash&&safeSecretEqual(hash,a.tokenHash)){delete a.tokenHash;delete a.tokenExpires;}saveAccounts();}apiJson(res,200,{ok:true});return true;}
- if(url.pathname==='/api/account/progress'&&req.method==='POST'){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,''),id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'سجّل الدخول أولاً'});return true;}readBody(req).then(body=>{const delta=Math.max(0,Math.min(10000,Math.floor(Number(body.delta)||0)));a.xp=Math.max(0,Math.floor(Number(a.xp)||0))+delta;a.level=Math.max(1,Math.floor(Number(a.level)||1));let need=a.level*100;while(a.xp>=need&&a.level<10000){a.xp-=need;a.level++;need=a.level*100;}a.progressUpdatedAt=Date.now();saveAccounts();apiJson(res,200,{ok:true,account:accountPublic(a)});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
  if(url.pathname==='/api/account/solo'&&(req.method==='GET'||req.method==='POST')){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,''),id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'سجّل الدخول أولاً'});return true;}if(req.method==='GET'){apiJson(res,200,{ok:true,saves:a.soloSaves||{},slots:a.soloSlots||[]});return true;}readBody(req).then(body=>{const key=String(body.key||'').slice(0,120),raw=JSON.stringify(body.save||null);if(!/^[A-Za-z0-9_-]{8,120}$/.test(key))return apiJson(res,400,{error:'معرّف العالم غير صالح'});if(raw.length>1500000)return apiJson(res,413,{error:'حجم حفظ عالم السولو أكبر من الحد المسموح'});let parsed;try{parsed=JSON.parse(raw);}catch(_){return apiJson(res,400,{error:'بيانات الحفظ غير صالحة'});}if(parsed!==null&&(!parsed||typeof parsed!=='object'||!parsed.player))return apiJson(res,400,{error:'ملف العالم غير مكتمل'});a.soloSaves=a.soloSaves||{};a.soloSaves[key]=parsed;a.soloSlots=Array.isArray(body.slots)?body.slots.slice(0,20).filter(x=>x&&typeof x.key==='string'&&x.key===key).concat((a.soloSlots||[]).filter(x=>x.key!==key)).slice(0,20):(a.soloSlots||[]);a.soloUpdatedAt=Date.now();saveAccounts();apiJson(res,200,{ok:true,savedAt:a.soloUpdatedAt});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
  if(url.pathname==='/api/account/story'&&(req.method==='GET'||req.method==='POST')){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,''),id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'سجّل الدخول أولاً'});return true;}if(req.method==='GET'){const lobbyId=String(url.searchParams.get('lobby')||'').slice(0,12);apiJson(res,200,{ok:true,story:(a.stories||{})[lobbyId]||null});return true;}readBody(req).then(body=>{const lobbyId=String(body.lobbyId||'').slice(0,12);if(!/^\d{3,12}$/.test(lobbyId)||!lobbies[lobbyId])return apiJson(res,400,{error:'رقم الردهة غير صالح'});let raw;try{raw=JSON.stringify(body.story||{});}catch(_){return apiJson(res,400,{error:'بيانات القصة غير صالحة'});}if(raw.length>1450000)return apiJson(res,413,{error:'حجم تقدم القصة تجاوز الحد المسموح'});let story;try{story=JSON.parse(raw);}catch(_){return apiJson(res,400,{error:'بيانات القصة غير صالحة'});}if(!story||typeof story!=='object'||Array.isArray(story))return apiJson(res,400,{error:'بيانات القصة غير صالحة'});a.stories=a.stories||{};a.stories[lobbyId]=story;a.storyUpdatedAt=Date.now();saveAccounts();apiJson(res,200,{ok:true,savedAt:a.storyUpdatedAt});}).catch(e=>apiJson(res,400,{error:e.message}));return true;}
  if(url.pathname==='/api/auth/me'&&req.method==='GET'){const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');const id=resolveSession(token),a=id&&accounts[id];if(!a){apiJson(res,401,{error:'انتهت الجلسة'});return true;}apiJson(res,200,{ok:true,account:accountPublic(a)});return true;}
- if(url.pathname==='/api/health'&&req.method==='GET'){const mem=process.memoryUsage();apiJson(res,shuttingDown?503:200,{ok:!shuttingDown,status:shuttingDown?'shutting_down':'online',version:'67.0.0',websocket:'/ws',authentication:'accounts',persistentStorageConfigured:!!(process.env.DATABASE_URL||process.env.DATA_DIR),storage:pgReady?'postgresql':'local-json',postgresConnected:!!pgReady,spawnProtectionRadius:10,lobbies:Object.keys(lobbies).length,onlinePlayers:clients.size,maxConnections:MAX_CONNECTIONS,connectionCapacity:Math.max(0,MAX_CONNECTIONS-clients.size),uptime:Math.floor(process.uptime()),memory:{rss:mem.rss,heapUsed:mem.heapUsed,heapTotal:mem.heapTotal},});return true;}
- if(url.pathname==='/api/lobbies'&&req.method==='GET'){const q=String(url.searchParams.get('q')||'').trim().toLowerCase();let list=Object.values(lobbies).filter(l=>!l.private).map(publicLobby);if(q)list=list.filter(l=>l.id.toLowerCase().includes(q)||l.name.toLowerCase().includes(q));apiJson(res,200,{lobbies:list});return true;}
+ if(url.pathname==='/api/health'&&req.method==='GET'){const mem=process.memoryUsage();apiJson(res,shuttingDown?503:200,{ok:!shuttingDown,status:shuttingDown?'shutting_down':'online',version:'60.0.0',websocket:'/ws',authentication:'accounts',persistentStorageConfigured:!!(process.env.DATABASE_URL||process.env.DATA_DIR),storage:pgReady?'postgresql':'local-json',postgresConnected:!!pgReady,spawnProtectionRadius:10,lobbies:Object.keys(lobbies).length,onlinePlayers:clients.size,maxConnections:MAX_CONNECTIONS,connectionCapacity:Math.max(0,MAX_CONNECTIONS-clients.size),uptime:Math.floor(process.uptime()),memory:{rss:mem.rss,heapUsed:mem.heapUsed,heapTotal:mem.heapTotal},});return true;}
+ if(url.pathname==='/api/lobbies'&&req.method==='GET'){try{ensureAvailableLobby();}catch(e){} const q=String(url.searchParams.get('q')||'').trim().toLowerCase();let list=Object.values(lobbies).filter(l=>!l.private).map(publicLobby);if(q)list=list.filter(l=>l.id.toLowerCase().includes(q)||l.name.toLowerCase().includes(q));apiJson(res,200,{lobbies:list});return true;}
  // Lobby provisioning is deliberately server-admin-only; there is no in-game create endpoint.
  if(url.pathname==='/api/admin/lobbies'&&req.method==='POST'){if(!process.env.ADMIN_API_KEY||!safeSecretEqual(req.headers['x-admin-key'],process.env.ADMIN_API_KEY)){apiJson(res,403,{error:'غير مصرح'});return true;}
    readBody(req).then(body=>{if(Object.keys(lobbies).length>=MAX_LOBBIES)return apiJson(res,503,{error:'وصل النظام إلى الحد التشغيلي'});
@@ -223,16 +222,16 @@ function loadData() {
   for (const id in WORLDS) {
     worlds[id] = (w && w[id]) ? w[id] : { edits: {}, doors: {}, time: 400 };
     worlds[id].edits = worlds[id].edits || {}; worlds[id].doors = worlds[id].doors || {};
-    worlds[id].tribes = worlds[id].tribes || {}; worlds[id].crops=worlds[id].crops||{};worlds[id].chestData=worlds[id].chestData||{};worlds[id].furnaceData=worlds[id].furnaceData||{};worlds[id].mobs=worlds[id].mobs||{};worlds[id].dataRevision=Math.max(0,Number(worlds[id].dataRevision)||0);worlds[id].players = new Map();
+    worlds[id].tribes = worlds[id].tribes || {}; worlds[id].crops=worlds[id].crops||{};worlds[id].chestData=worlds[id].chestData||{};worlds[id].furnaceData=worlds[id].furnaceData||{};worlds[id].mobs=worlds[id].mobs||{};worlds[id].players = new Map();
     playersDb[id] = (p && p[id]) ? p[id] : {};
   }
-  for(const [lid,l] of Object.entries(lobbies)){const id='lobby:'+lid;const base=WORLDS[l.worldId||'island']||WORLDS.island;WORLDS[id]={name:l.name,icon:'🏝️',seed:(base.seed+Number(lid)*7919)>>>0,type:base.type,kit:base.kit||null};worlds[id]=(w&&w[id])?w[id]:{edits:{},doors:{},time:400};worlds[id].edits=worlds[id].edits||{};worlds[id].doors=worlds[id].doors||{};worlds[id].tribes=worlds[id].tribes||{};worlds[id].crops=worlds[id].crops||{};worlds[id].chestData=worlds[id].chestData||{};worlds[id].furnaceData=worlds[id].furnaceData||{};worlds[id].mobs=worlds[id].mobs||{};worlds[id].dataRevision=Math.max(0,Number(worlds[id].dataRevision)||0);worlds[id].players=new Map();playersDb[id]=(p&&p[id])?p[id]:{};}
+  for(const [lid,l] of Object.entries(lobbies)){const id='lobby:'+lid;const base=WORLDS[l.worldId||'island']||WORLDS.island;WORLDS[id]={name:l.name,icon:'🏝️',seed:(base.seed+Number(lid)*7919)>>>0,type:base.type,kit:base.kit||null};worlds[id]=(w&&w[id])?w[id]:{edits:{},doors:{},time:400};worlds[id].edits=worlds[id].edits||{};worlds[id].doors=worlds[id].doors||{};worlds[id].tribes=worlds[id].tribes||{};worlds[id].crops=worlds[id].crops||{};worlds[id].chestData=worlds[id].chestData||{};worlds[id].furnaceData=worlds[id].furnaceData||{};worlds[id].mobs=worlds[id].mobs||{};worlds[id].players=new Map();playersDb[id]=(p&&p[id])?p[id]:{};}
 }
 function saveData() {
   try {
     const w = {}, pd = {};
     for (const id in worlds) { w[id] = { edits: worlds[id].edits, doors: worlds[id].doors, time: worlds[id].time,
-        spawn: worlds[id].spawn || null, tribes: worlds[id].tribes || {}, crops:worlds[id].crops||{}, chestData:worlds[id].chestData||{}, furnaceData:worlds[id].furnaceData||{}, mobs:worlds[id].mobs||{}, dataRevision:Math.max(0,Number(worlds[id].dataRevision)||0) }; pd[id] = playersDb[id]; }
+        spawn: worlds[id].spawn || null, tribes: worlds[id].tribes || {}, crops:worlds[id].crops||{}, chestData:worlds[id].chestData||{}, furnaceData:worlds[id].furnaceData||{}, mobs:worlds[id].mobs||{} }; pd[id] = playersDb[id]; }
     if (pgReady) {
       pgLoadedState = pgLoadedState || {worlds:{},players:{},lobbies:{},accounts:{}};
       pgLoadedState.worlds = w;
@@ -434,9 +433,9 @@ function handleMessage(c, s, msg) {
       seed: WORLDS[wid].seed, type: WORLDS[wid].type,
       edits: w.edits, doors: w.doors, time: w.time, spawn: w.spawn || null,
       tribe: tribeSummary(tribeFor(w,accountId)), tribes: Object.values(w.tribes||{}).map(tribeSummary),
-      crops:w.crops||{},chestData:w.chestData||{},furnaceData:w.furnaceData||{}, worldDataRevision:Math.max(0,Number(w.dataRevision)||0), mobs:Object.values(w.mobs||{}).slice(0,300),
+      crops:w.crops||{},chestData:w.chestData||{},furnaceData:w.furnaceData||{}, mobs:Object.values(w.mobs||{}).slice(0,300),
       kit: WORLDS[wid].kit || null, inv: playersDb[wid][accountId] || null, story: (account&&account.stories&&account.stories[lobbyId]) || (playersDb[wid][accountId] || {}).story || null, players: others });
-    broadcastWorld(wid, { t: 'player:join', id: c.id, name, skin: c.skin || 0, x:c.x||0, y:c.y||0 }, s);
+    broadcastWorld(wid, { t: 'player:join', id: c.id, name, skin: c.skin || 0 }, s);
     console.log('[join]', name, '-> lobby #' + lobbyId, '(' + lobby.players.size + '/' + lobby.max + ')');
     // Keep one persistent, non-full public lobby available; create the next ID only when all existing public lobbies are full.
     try{ensureAvailableLobby();}catch(e){console.error('[lobby-cap]',e.message);}
@@ -513,9 +512,7 @@ function handleMessage(c, s, msg) {
     return;
   }
   if (t === 'mob:death') {
-    const mid=String(msg.id||'').slice(0,48),mob=w.mobs&&w.mobs[mid];
-    if(!mob||mob.ownerAccountId!==c.accountId)return;
-    delete w.mobs[mid];scheduleSave();
+    const mid=String(msg.id||'').slice(0,48);if(w.mobs)delete w.mobs[mid];scheduleSave();
     broadcastWorld(c.world, { t: 'mob:death', id: mid }, s);
     return;
   }
@@ -531,9 +528,9 @@ function handleMessage(c, s, msg) {
     const mob = w.mobs[mid];
     const suppliedHp = Number(msg.hp), suppliedMax = Number(msg.maxHp);
     const maxHp = mob ? Math.max(1, Math.min(1000, Number(mob.maxHp) || 24)) : (Number.isFinite(suppliedMax) ? Math.max(1, Math.min(1000, suppliedMax)) : 24);
-    const currentHp = mob
-      ? Math.max(0, Math.min(maxHp, Number(mob.hp) || 0))
-      : (Number.isFinite(suppliedHp) ? Math.max(0, Math.min(maxHp, suppliedHp + dmg)) : maxHp);
+    const currentHp = Number.isFinite(suppliedHp)
+      ? Math.max(0, Math.min(maxHp, suppliedHp + dmg))
+      : (mob ? Math.max(0, Math.min(maxHp, Number(mob.hp) || 0)) : maxHp);
     const hp = Math.max(0, Math.min(maxHp, currentHp - dmg));
     if (mob) { mob.hp = hp; mob.maxHp = maxHp; mob.updatedAt = Date.now(); }
     else if (Number.isFinite(suppliedHp)) {
@@ -565,7 +562,7 @@ function handleMessage(c, s, msg) {
       eq[sl] = typeof v === 'string' ? v.slice(0, 40) : null;
     });
     const old=playersDb[c.world][c.accountId]||{},src=msg.stats&&typeof msg.stats==='object'?msg.stats:{};
-    const stats={hp:Math.max(0,Math.min(100,Number(src.hp)||0)),food:Math.max(0,Math.min(100,Number(src.food)||0)),thirst:Math.max(0,Math.min(100,Number(src.thirst)||0)),poison:Math.max(0,Math.min(100,Number(src.poison)||0)),xp:Math.max(0,Math.min(10000000,Math.floor(Number(src.xp)||0))),level:Math.max(1,Math.min(10000,Math.floor(Number(src.level)||1))),skin:Math.max(0,Math.min(6,Math.floor(Number(src.skin)||0))),lastSleepDay:Math.max(0,Math.min(1000000,Math.floor(Number(src.lastSleepDay)||0)))};
+    const stats={hp:Math.max(0,Math.min(100,Number(src.hp)||0)),food:Math.max(0,Math.min(100,Number(src.food)||0)),thirst:Math.max(0,Math.min(100,Number(src.thirst)||0)),poison:Math.max(0,Math.min(100,Number(src.poison)||0)),xp:Math.max(0,Math.min(10000000,Math.floor(Number(src.xp)||0))),level:Math.max(1,Math.min(10000,Math.floor(Number(src.level)||1))),skin:Math.max(0,Math.min(6,Math.floor(Number(src.skin)||0)))};
     const dur={};for(const [k,v] of Object.entries(msg.durability||{}).slice(0,100)){const n=Number(v);if(/^[a-z0-9_]{1,40}$/i.test(k)&&Number.isFinite(n)&&n>=0&&n<=100000)dur[k]=n;}
     const ench={};for(const [k,v] of Object.entries(msg.enchantments||{}).slice(0,100)){if(!/^[a-z0-9_]{1,40}$/i.test(k)||!v||typeof v!=='object')continue;ench[k]={};for(const [kind,level] of Object.entries(v).slice(0,8)){const n=Math.floor(Number(level));if(['efficiency','sharpness','protection','unbreaking'].includes(kind)&&n>=1&&n<=5)ench[k][kind]=n;}}
     const bs=msg.bedSpawn&&typeof msg.bedSpawn==='object'&&Number.isFinite(Number(msg.bedSpawn.x))&&Number.isFinite(Number(msg.bedSpawn.y))?{x:Number(msg.bedSpawn.x),y:Number(msg.bedSpawn.y)}:old.bedSpawn||null;
@@ -591,14 +588,6 @@ function handleMessage(c, s, msg) {
 
   if (t === 'world:sync') {
     if(overRate(c,s,'worldSync',2))return;
-    const currentRevision=Math.max(0,Number(w.dataRevision)||0);
-    const baseRevision=Number(msg.baseRevision);
-    // Reject stale full-world snapshots: a second client must never overwrite a newer
-    // crop/chest/furnace state with a snapshot captured before the last broadcast.
-    if(!Number.isSafeInteger(baseRevision)||baseRevision!==currentRevision){
-      sendTo(s,{t:'world:sync',revision:currentRevision,crops:w.crops||{},chestData:w.chestData||{},furnaceData:w.furnaceData||{}});
-      return;
-    }
     let raw;try{raw=JSON.stringify({crops:msg.crops||{},chestData:msg.chestData||{},furnaceData:msg.furnaceData||{}});}catch(_){return;}
     if(raw.length>26000)return;
     const cropOut={},chestOut={},furnaceOut={};
@@ -616,9 +605,8 @@ function handleMessage(c, s, msg) {
       const queue=Array.isArray(v.queue)?v.queue.slice(0,40).map(q=>({out:String(q.out||'').slice(0,32)})).filter(q=>/^[a-z0-9_]{1,32}$/i.test(q.out)):[];
       furnaceOut[key]={raw:Math.max(0,Math.min(9999,Number(v.raw)||0)),fuel:Math.max(0,Math.min(9999,Number(v.fuel)||0)),cooked:Math.max(0,Math.min(9999,Number(v.cooked)||0)),progress:Math.max(0,Math.min(5,Number(v.progress)||0)),running:!!v.running,queue,outputs};
     }
-    w.crops=cropOut;w.chestData=chestOut;w.furnaceData=furnaceOut;w.dataRevision=currentRevision+1;scheduleSave();
-    sendTo(s,{t:'world:sync:ack',revision:w.dataRevision});
-    broadcastWorld(c.world,{t:'world:sync',revision:w.dataRevision,crops:w.crops,chestData:w.chestData,furnaceData:w.furnaceData},s);return;
+    w.crops=cropOut;w.chestData=chestOut;w.furnaceData=furnaceOut;scheduleSave();
+    broadcastWorld(c.world,{t:'world:sync',crops:w.crops,chestData:w.chestData,furnaceData:w.furnaceData},s);return;
   }
 
   if (t === 'position:init') {
@@ -761,7 +749,7 @@ function handleMessage(c, s, msg) {
     if (phase > 0.65) dawn += 1200;
     dawn += 216; // 04:19 — morning phase begins at 18% of the day cycle.
     worlds[c.world].time = dawn;
-    broadcastWorld(c.world, { t: 'time', day: dawn, sleptBy: c.name, sleptById: c.id, message: 'نام ' + c.name + ' وأصبح الصباح!' });
+    broadcastWorld(c.world, { t: 'time', day: dawn, sleptBy: c.name, message: 'نام ' + c.name + ' وأصبح الصباح!' });
     saveData();
     return;
   }
@@ -784,7 +772,7 @@ async function bootServer(){
   loadData();
   if(!pgPool) console.warn('[storage] WARNING: PostgreSQL is not attached; redeploy persistence is not guaranteed.');
   server.listen(PORT, '0.0.0.0', () => {
-  console.log('ISLAND SURVIVAL V67 server running');
+  console.log('ISLAND SURVIVAL V60 server running');
   console.log('  HTTP + WS : ws://0.0.0.0:' + PORT + '/ws');
   console.log('  Worlds    : ' + Object.keys(WORLDS).join(', '));
   console.log('  Max/lobby : ' + DEFAULT_LOBBY_CAPACITY);

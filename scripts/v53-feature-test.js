@@ -2,7 +2,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert');
 const html=fs.readFileSync(path.join(__dirname,'..','public','index.html'),'utf8');
 const server=fs.readFileSync(path.join(__dirname,'..','server','server.js'),'utf8');
 const checks=[
- ['natural tree trunks pass through while placed logs are solid',/function isPlayerPlacedBlock/.test(html)&&/V63: natural tree trunks are pass-through/.test(html)],
+ ['tree trunks pass through',/k==='log'\|\|\/_log\$\//.test(html)],
  ['swimming movement and buoyancy',/Swimming has deliberate acceleration and drag/.test(html)&&/swimSpeed/.test(html)],
  ['expanded hostile roster',/elder_guardian/.test(html)&&/hoglin/.test(html)&&/silverfish/.test(html)&&/warden/.test(html)&&/ravager/.test(html)],
  ['animal taming roster',/const TAMEP=\{[^}]*donkey[^}]*llama[^}]*parrot/.test(html)],
