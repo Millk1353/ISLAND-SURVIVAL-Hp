@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0e1a2b">
-<title>ISLAND SURVIVAL V65 — MULTIPLAYER</title>
+<title>ISLAND SURVIVAL V67 — MULTIPLAYER</title>
 
 <style>
 :root{
@@ -559,7 +559,7 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
 #socialTools{gap:6px;flex-wrap:wrap}#socialTools button{border-radius:11px}
 @media(max-width:420px){.social-panel-card{padding:12px}.social-grid{gap:8px}.social-action{padding:10px;font-size:13px}}
 
-/* V65: Android visual viewport sizing, reliable touch targets and account dialog */
+/* V67: Android visual viewport sizing, reliable touch targets and account dialog */
 :root{--app-height:100dvh;--app-width:100vw}
 html,body{width:100%;height:var(--app-height);min-height:0;overflow:hidden;overscroll-behavior:none}
 #game{width:var(--app-width);height:var(--app-height)}
@@ -652,6 +652,19 @@ html,body{width:100%;height:var(--app-height);min-height:0;overflow:hidden;overs
 @media(max-height:430px) and (orientation:landscape){.mc-menu-head{height:38px}.mc-menu-main{padding:6px}.mc-page{padding:8px}.home-hero{padding:2px 10px!important}.hero-scene{height:56px;margin:2px 0 4px}.home-actions .mc-big{min-height:34px}.world-config{margin:4px 0}.world-config label{padding:5px}.world-config select,.world-config input{min-height:30px;height:30px}}
 </style>
 
+
+<style id="v66-android-final-overrides">
+:root{--app-height:100dvh;--app-width:100vw}
+html,body{width:var(--app-width)!important;height:var(--app-height)!important;min-height:0!important;overflow:hidden!important}
+#game{width:var(--app-width)!important;height:var(--app-height)!important}
+#start{inset:0!important;width:var(--app-width)!important;height:var(--app-height)!important;max-height:var(--app-height)!important;min-height:0!important;overflow:hidden!important}
+#start .mc-menu-shell{width:min(980px,var(--app-width))!important;height:var(--app-height)!important;max-height:var(--app-height)!important;min-height:0!important}
+#start .mc-menu-main{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important}
+#start .mc-page{max-height:none!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+#accountDialog{width:var(--app-width)!important;height:var(--app-height)!important;max-height:var(--app-height)!important;overflow-y:auto!important;align-items:flex-start!important;justify-content:center!important}
+#accountDialog .account-card{max-height:calc(var(--app-height) - 16px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:auto!important}
+@media(max-height:520px){#accountDialog{align-items:flex-start!important}#accountDialog .account-card{max-height:calc(var(--app-height) - 8px)!important;margin:4px auto!important}}
+</style>
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -706,7 +719,7 @@ html,body{width:100%;height:var(--app-height);min-height:0;overflow:hidden;overs
 <div class="mp-name-row"><input id="mpServerUrl" placeholder="عنوان الخادم (ws:// أو wss://)"><button class="mc-big secondary" id="mpSaveUrl" style="min-height:40px;margin:0;padding:6px 14px;font-size:12px">حفظ العنوان</button></div>
 <div style="display:flex;gap:7px;margin:8px 0"><input id="lobbySearch" class="mc-field" style="flex:1;min-width:0" placeholder="ابحث برقم الردهة أو اسمها"><button class="mc-big secondary" id="lobbySearchBtn" style="margin:0;min-height:42px">بحث</button></div><div id="savedLobbyList" class="server-list"></div><h3 style="margin:12px 0 6px">كل الردهـات</h3><div id="serverList" class="server-list"></div>
 <p class="menu-foot">الردهـات تُنشأ تلقائيًا عند امتلاء السابقة، ولا تُحذف عند خروج اللاعبين. احفظ رقم ردهتك للعودة إلى عالمك.</p></section>
-<section id="menuOptions" class="mc-page" hidden><div class="mc-page-title"><button class="mc-back" data-back>‹</button><h2>الإعدادات</h2></div><div class="menu-settings open"><label>الصعوبة<select id="menuDifficulty"><option value="easy">سهل</option><option value="normal">عادي</option><option value="hard">صعب</option></select></label><label>حجم التحكم<input id="menuTouchScale" type="range" min="0.85" max="1.25" step="0.05" value="1"></label><label class="menu-check"><input id="menuShowHints" type="checkbox" checked> إظهار التلميحات</label></div></section></main><footer class="mc-menu-footer">ISLAND SURVIVAL V65 · بقاء حيّ وعالمك يتطور</footer></div></div>
+<section id="menuOptions" class="mc-page" hidden><div class="mc-page-title"><button class="mc-back" data-back>‹</button><h2>الإعدادات</h2></div><div class="menu-settings open"><label>الصعوبة<select id="menuDifficulty"><option value="easy">سهل</option><option value="normal">عادي</option><option value="hard">صعب</option></select></label><label>حجم التحكم<input id="menuTouchScale" type="range" min="0.85" max="1.25" step="0.05" value="1"></label><label class="menu-check"><input id="menuShowHints" type="checkbox" checked> إظهار التلميحات</label></div></section></main><footer class="mc-menu-footer">ISLAND SURVIVAL V67 · بقاء حيّ وعالمك يتطور</footer></div></div>
 <div id="accountDialog" hidden style="position:fixed;inset:0;z-index:120;background:#06111ddd;display:none;align-items:center;justify-content:center;padding:14px;direction:rtl"><div class="account-card"><button type="button" id="closeAccount" class="account-close">✕</button><h2>حساب ISLAND SURVIVAL</h2><p>احفظ اسمك وتقدمك لتكمل من نفس الحساب.</p><div class="account-tabs"><button type="button" id="authLoginTab" class="active">تسجيل الدخول</button><button type="button" id="authRegisterTab">إنشاء حساب</button></div><label>اسم الحساب<input id="authName" maxlength="20" autocomplete="username" placeholder="اسم من 3 إلى 20 حرفًا"></label><label>كلمة السر<input id="authPassword" type="password" maxlength="128" autocomplete="current-password" placeholder="6 أحرف على الأقل"></label><button type="button" id="authSubmit" class="mc-big">تسجيل الدخول</button><small id="authMessage">حسابك يحفظ تقدم السيرفرات على الخادم، وعوالم السولو على هذا الجهاز.</small><button type="button" id="authLogout" class="mc-big secondary" style="display:none">تسجيل الخروج</button></div></div>
 <div id="artGuide" hidden style="position:fixed;inset:0;z-index:80;background:#050b14ee;overflow:auto;padding:14px;touch-action:pan-y"><div style="max-width:1100px;margin:auto;background:#15263b;border:2px solid #d69b45;border-radius:16px;padding:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><b style="font-size:18px">🎨 دليل رسومات اللعبة</b><button id="closeArtGuide" class="mc-big secondary" style="width:auto;min-height:40px;margin:0;padding:6px 14px">إغلاق ✕</button></div><p style="font-size:12px;color:#c5d5e5">مرجع الموارد والبلوكات والقوائم وأزرار التحكم المرفق مع نسخة اللعبة.</p><h3>الموارد والقوائم والتحكم</h3><img src="/assets/resource-and-ui-art.jpg" alt="رسومات الموارد والقوائم وأزرار التحكم" style="display:block;width:100%;height:auto;border-radius:10px"><h3>البلوكات وأشكال الموارد</h3><img src="/assets/block-and-controls-art.jpg" alt="رسومات البلوكات والموارد" style="display:block;width:100%;height:auto;border-radius:10px"></div></div>
 <div id="rotate">↻<br>لف الهاتف للوضع الأفقي<br><span style="font-size:13px;color:#9eb3c5">اللعبة مصممة للعب بالعرض فقط</span></div>
@@ -2408,12 +2421,12 @@ function syncPlayerProfile(){sendMsg({t:'inv',items,equipment,stats:{hp:player.h
 let authToken=localStorage.getItem('island_auth_token')||'',authAccount=null,authMode='login';
 function apiBase(){const u=new URL(mpServerUrl,location.href);return u.origin.replace(/^ws:/,'http:').replace(/^wss:/,'https:');}
 let accountXpTimer=0,accountXpPending=0;function queueAccountXP(n){accountXpPending+=Math.max(0,Math.floor(n||0));if(accountXpTimer)clearTimeout(accountXpTimer);accountXpTimer=setTimeout(async()=>{const delta=accountXpPending;accountXpPending=0;try{const d=await authRequest('/api/account/progress',{delta});if(d.account&&authAccount){authAccount=d.account;const status=$('accountStatus');if(status)status.textContent='👤 '+authAccount.name+' · ⭐ لفل '+(authAccount.level||1)+' · تقدمك محفوظ'}}catch(e){accountXpPending+=delta;console.warn('Account XP sync pending:',e.message)}},900)}
-function authApiBase(){return location.origin;}
-async function authRequest(path,body){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch(authApiBase()+path,{method:body!==undefined?'POST':'GET',headers:{'Content-Type':'application/json',...(authToken?{Authorization:'Bearer '+authToken}:{})},body:body!==undefined?JSON.stringify(body):undefined,cache:'no-store',credentials:'same-origin',signal:controller.signal});const d=await r.json().catch(()=>({error:'رد الخادم غير مفهوم'}));if(!r.ok)throw new Error(d.error||('فشل الطلب (HTTP '+r.status+')'));return d;}catch(e){if(e.name==='AbortError')throw new Error('انتهت مهلة الاتصال بموقع اللعبة بعد 15 ثانية. تأكد من اتصال الإنترنت وحاول مرة أخرى.');throw e;}finally{clearTimeout(timer)}}
+function authApiBases(){const out=[location.origin];try{const configured=apiBase();if(configured&&!out.includes(configured))out.push(configured)}catch(_){}return out;}
+async function authRequest(path,body){let lastError=null;for(const base of authApiBases()){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);try{const r=await fetch(base+path,{method:body!==undefined?'POST':'GET',headers:{'Content-Type':'application/json',...(authToken?{Authorization:'Bearer '+authToken}:{})},body:body!==undefined?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',mode:'cors',redirect:'error',signal:controller.signal});const d=await r.json().catch(()=>({error:'الخادم أرسل ردًا غير مفهوم'}));if(!r.ok){const err=new Error(d.error||('فشل الطلب (HTTP '+r.status+')'));err.status=r.status;throw err;}return d;}catch(e){lastError=e;if(e.status&&e.status!==404&&e.status!==405)break;if(e.name==='AbortError')lastError=new Error('لم يرد خادم الحسابات خلال 10 ثوانٍ. تحقق من عنوان السيرفر وحالة /api/health.');}finally{clearTimeout(timer)}}throw lastError||new Error('تعذر الاتصال بخادم الحسابات.');}
 function setAuthState(a){authAccount=a||null;const status=$('accountStatus');if(status)status.textContent=a?'👤 '+a.name+' · ⭐ لفل '+(a.level||1)+' · تقدمك محفوظ':'👤 تلعب كضيف — سجّل لحفظ تقدمك بحساب';$('authLogout').style.display=a?'block':'none';if(a){guestName=a.name;localStorage.setItem('island_guest_name',guestName);activeSaveKey='island_account_'+a.id+'_solo';restoreSoloCloudSave().then(ok=>{if(ok&&$('accountStatus'))$('accountStatus').textContent='👤 '+a.name+' · تمت مزامنة تقدم السولو';});}else{activeSaveKey='island_guest_solo';}}
 function showAuthDialog(mode){authMode=mode||'login';const dialog=$('accountDialog');dialog.hidden=false;dialog.style.display='flex';$('authLoginTab').classList.toggle('active',authMode==='login');$('authRegisterTab').classList.toggle('active',authMode==='register');$('authSubmit').textContent=authMode==='login'?'تسجيل الدخول':'إنشاء الحساب';$('authPassword').autocomplete=authMode==='login'?'current-password':'new-password';$('authMessage').textContent=authAccount?'تم تسجيل الدخول باسم '+authAccount.name:(authMode==='register'?'اختر اسمًا من 3 إلى 20 حرفًا وكلمة سر من 6 أحرف على الأقل.':'اكتب اسم الحساب وكلمة السر.');$('authSubmit').disabled=false;requestAnimationFrame(()=>{const card=dialog.querySelector('.account-card');if(card)card.scrollTop=0;});}
 $('openAccount').onclick=()=>showAuthDialog(authAccount?'login':'login');$('closeAccount').onclick=()=>{$('accountDialog').style.display='none';$('accountDialog').hidden=true};$('authLoginTab').onclick=()=>showAuthDialog('login');$('authRegisterTab').onclick=()=>showAuthDialog('register');
-let authSubmitBusy=false;async function submitAccountAuth(event){if(event){event.preventDefault();event.stopPropagation()}const name=$('authName').value.trim(),password=$('authPassword').value,btn=$('authSubmit'),msg=$('authMessage'),mode=authMode;if(authSubmitBusy)return;if(!name||!password){msg.textContent='اكتب اسم الحساب وكلمة السر أولاً.';return}if(mode==='register'&&(name.length<3||name.length>20||password.length<6)){msg.textContent='الاسم من 3 إلى 20 حرفًا، وكلمة السر 6 أحرف على الأقل.';return}authSubmitBusy=true;btn.disabled=true;btn.textContent=mode==='register'?'جارٍ إنشاء الحساب...':'جارٍ تسجيل الدخول...';msg.textContent='نتصل بموقع اللعبة لحفظ الحساب...';try{const d=await authRequest('/api/auth/'+(mode==='register'?'register':'login'),{name,password});if(!d||!d.token||!d.account)throw new Error('استجابة الخادم غير مكتملة. حدّث الصفحة وحاول مرة أخرى.');authToken=d.token;localStorage.setItem('island_auth_token',authToken);setAuthState(d.account);msg.textContent='✓ تم '+(mode==='register'?'إنشاء الحساب':'تسجيل الدخول')+' بنجاح. تقدمك محفوظ.';$('authPassword').value='';setTimeout(()=>{$('accountDialog').style.display='none';$('accountDialog').hidden=true},900)}catch(e){msg.textContent='⚠ '+(e.message||'تعذر إكمال العملية');}finally{authSubmitBusy=false;btn.disabled=false;btn.textContent=authMode==='register'?'إنشاء الحساب':'تسجيل الدخول'}}
+let authSubmitBusy=false;async function submitAccountAuth(event){if(event){event.preventDefault();event.stopPropagation()}const name=$('authName').value.trim(),password=$('authPassword').value,btn=$('authSubmit'),msg=$('authMessage'),mode=authMode;if(authSubmitBusy)return;if(!name||!password){msg.textContent='اكتب اسم الحساب وكلمة السر أولاً.';return}if(mode==='register'&&(name.length<3||name.length>20||password.length<6)){msg.textContent='الاسم من 3 إلى 20 حرفًا، وكلمة السر 6 أحرف على الأقل.';return}authSubmitBusy=true;btn.disabled=true;btn.textContent=mode==='register'?'جارٍ إنشاء الحساب...':'جارٍ تسجيل الدخول...';msg.textContent='نتصل بخادم الحسابات... (مهلة 10 ثوانٍ)';try{const d=await authRequest('/api/auth/'+(mode==='register'?'register':'login'),{name,password});if(!d||!d.token||!d.account)throw new Error('استجابة الخادم غير مكتملة. حدّث الصفحة وحاول مرة أخرى.');authToken=d.token;localStorage.setItem('island_auth_token',authToken);setAuthState(d.account);msg.textContent='✓ تم '+(mode==='register'?'إنشاء الحساب':'تسجيل الدخول')+' بنجاح. تقدمك محفوظ.';$('authPassword').value='';setTimeout(()=>{$('accountDialog').style.display='none';$('accountDialog').hidden=true},900)}catch(e){msg.textContent='⚠ '+(e.message||'تعذر إكمال العملية');}finally{authSubmitBusy=false;btn.disabled=false;btn.textContent=authMode==='register'?'إنشاء الحساب':'تسجيل الدخول'}}
 $('authSubmit').addEventListener('click',submitAccountAuth);$('authPassword').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitAccountAuth(e)}});$('authName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('authPassword').focus()}});
 $('authLogout').onclick=async()=>{try{await authRequest('/api/auth/logout',{})}catch(e){}authToken='';localStorage.removeItem('island_auth_token');setAuthState(null);$('authMessage').textContent='تم تسجيل الخروج.';};
 (async()=>{if(authToken){try{const d=await authRequest('/api/auth/me');setAuthState(d.account)}catch(e){authToken='';localStorage.removeItem('island_auth_token');setAuthState(null)}}else setAuthState(null)})();
@@ -2665,15 +2678,55 @@ function apiBase(){try{const u=new URL(mpServerUrl,location.href);return u.origi
 function savedLobbyIds(){try{return JSON.parse(localStorage.getItem('island_saved_lobbies_'+(guestId||'guest'))||'[]')}catch(e){return []}}
 function toggleSavedLobby(id){let a=savedLobbyIds();a=a.includes(id)?a.filter(x=>x!==id):[...a,id];localStorage.setItem('island_saved_lobbies_'+(guestId||'guest'),JSON.stringify(a));refreshServers($('lobbySearch')?.value||'')}
 function lobbyCard(l,saved=false){const card=document.createElement('div');card.className='server-card';card.innerHTML='<span class="s-icon">🏝️</span><span class="s-info"><b></b><small></small><span class="s-status on" data-st></span></span><button class="mc-big secondary" data-save title="حفظ الردهة">☆</button><button class="mc-big" data-join>دخول</button>';card.querySelector('b').textContent='#'+l.id+' · '+l.name;card.querySelector('small').textContent=l.players+'/'+l.max+' لاعب · '+(l.mode==='creative'?'إبداع':'بقاء')+(l.players>=l.max?' · ممتلئة':'');const st=card.querySelector('[data-st]');st.textContent=l.players>=l.max?'🟠 ممتلئة':'🟢 متاحة';st.className='s-status '+(l.players>=l.max?'off':'on');const save=card.querySelector('[data-save]');save.textContent=saved?'★':'☆';save.onclick=()=>toggleSavedLobby(l.id);const btn=card.querySelector('[data-join]');btn.disabled=l.players>=l.max;btn.textContent=l.players>=l.max?'ممتلئة':'دخول';btn.onclick=()=>connectToServer(l.id);return card;}
-let lobbyFetchBusy=false;async function refreshServers(query=''){const box=$('serverList'),savedBox=$('savedLobbyList');if(!box||lobbyFetchBusy)return;lobbyFetchBusy=true;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);box.innerHTML='<p class="menu-foot">جارٍ تحميل الردهـات...</p>';try{const u=new URL('/api/lobbies',apiBase());if(query)u.searchParams.set('q',query);const r=await fetch(u,{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();const all=data.lobbies||[];box.innerHTML='';const fav=savedLobbyIds();if(savedBox){savedBox.innerHTML='';all.filter(l=>fav.includes(l.id)).forEach(l=>savedBox.appendChild(lobbyCard(l,true)));if(!fav.some(id=>all.some(l=>l.id===id)))savedBox.innerHTML='<p class="menu-foot">لا توجد ردهات محفوظة ضمن نتيجة البحث.</p>';}all.forEach(l=>box.appendChild(lobbyCard(l,fav.includes(l.id))));if(!all.length)box.innerHTML='<p class="menu-foot">لا توجد ردهات متاحة حاليًا.</p>';}catch(e){box.innerHTML='<p class="menu-foot">'+(e.name==='AbortError'?'انتهت مهلة تحميل الردهـات (5 ثوانٍ).':'تعذر تحميل قائمة الردهـات.')+'</p>';}finally{clearTimeout(timer);lobbyFetchBusy=false}}
-$('lobbySearchBtn').onclick=()=>refreshServers($('lobbySearch').value.trim());$('lobbySearch').addEventListener('keydown',e=>{if(e.key==='Enter')refreshServers($('lobbySearch').value.trim())});
-$('mpServerUrl').value=mpServerUrl;
-$('openServers').onclick=()=>{showMenuPage('menuServers');refreshServers();refreshServerHealth()};
-async function quickJoinBestLobby(){const b=$('quickJoin');if(b){b.disabled=true;b.textContent='⏳ بنبحث عن أفضل ردهة...'}try{const r=await fetch(new URL('/api/lobbies',apiBase()),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();const candidates=(data.lobbies||[]).filter(l=>l&&l.id&&Number(l.max)>Number(l.players));if(!candidates.length)throw Error('لا توجد ردهات متاحة الآن');candidates.sort((a,b)=>(a.players/a.max)-(b.players/b.max)||a.players-b.players);const best=candidates[0];say('⚡ اخترنا الردهة #'+best.id+' لأنها الأقل ازدحامًا');connectToServer(best.id)}catch(e){say('❌ تعذر الدخول السريع: '+(e.message||'فشل الاتصال'));}finally{if(b){b.disabled=false;b.textContent='⚡ دخول سريع لأفضل ردهة'}}}
-$('quickJoin').addEventListener('click',quickJoinBestLobby);
-let healthFetchBusy=false;async function refreshServerHealth(){const card=$('serverHealthCard'),label=$('serverHealthText');if(!card||!label||healthFetchBusy)return;healthFetchBusy=true;label.textContent='جارٍ الفحص (حد أقصى 4 ثوانٍ)...';card.classList.remove('online','offline');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4000),t=performance.now();try{const r=await fetch(new URL('/api/health',apiBase()),{cache:'no-store',signal:controller.signal});const d=await r.json();const ms=Math.round(performance.now()-t);if(!r.ok||!d.ok)throw Error(d.status||('HTTP '+r.status));card.classList.add('online');label.textContent='متصل · '+ms+'ms · '+d.onlinePlayers+'/'+d.maxConnections+' لاعب · V'+String(d.version||'').replace('.0.0','')}catch(e){card.classList.add('offline');label.textContent=e.name==='AbortError'?'الخادم لم يرد خلال 4 ثوانٍ — يمكنك إعادة المحاولة.':'غير متاح · '+(e.message||'تعذر الوصول للخادم')}finally{clearTimeout(timer);healthFetchBusy=false}}
-$('serverHealthRefresh').addEventListener('click',refreshServerHealth);
 
+let lobbyFetchController=null,lobbyFetchSeq=0;
+async function refreshServers(query='',force=false){
+ const box=$('serverList'),savedBox=$('savedLobbyList');if(!box)return;
+ if(lobbyFetchController){if(!force)return;lobbyFetchController.abort();}
+ const controller=new AbortController();lobbyFetchController=controller;const seq=++lobbyFetchSeq;
+ const timer=setTimeout(()=>controller.abort(),6500);
+ box.innerHTML='<p class="menu-foot">جارٍ تحميل الردهـات...</p>';
+ try{
+  const u=new URL('/api/lobbies',location.origin);if(query)u.searchParams.set('q',query);
+  const response=await fetch(u,{cache:'no-store',signal:controller.signal,headers:{'Accept':'application/json'}});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();
+  if(seq!==lobbyFetchSeq)return;
+  const all=Array.isArray(data.lobbies)?data.lobbies:[];
+  box.innerHTML='';const fav=savedLobbyIds();
+  if(savedBox){savedBox.innerHTML='';all.filter(l=>fav.includes(l.id)).forEach(l=>savedBox.appendChild(lobbyCard(l,true)));if(!fav.some(id=>all.some(l=>l.id===id)))savedBox.innerHTML='<p class="menu-foot">لا توجد ردهات محفوظة ضمن نتيجة البحث.</p>';}
+  all.forEach(l=>box.appendChild(lobbyCard(l,fav.includes(l.id))));
+  if(!all.length)box.innerHTML='<p class="menu-foot">لا توجد ردهات متاحة حاليًا.</p>';
+ }catch(e){
+  if(seq!==lobbyFetchSeq)return;
+  box.innerHTML='<p class="menu-foot">'+(e.name==='AbortError'?'انتهت مهلة تحميل السيرفرات (6.5 ثوانٍ). اضغط إعادة المحاولة.':'تعذر تحميل قائمة السيرفرات: '+(e.message||'تحقق من الاتصال'))+'</p>';
+ }finally{clearTimeout(timer);if(seq===lobbyFetchSeq)lobbyFetchController=null;}
+}
+$('lobbySearchBtn').onclick=()=>refreshServers($('lobbySearch').value.trim(),true);
+$('lobbySearch').addEventListener('keydown',e=>{if(e.key==='Enter')refreshServers($('lobbySearch').value.trim(),true)});
+$('mpServerUrl').value=mpServerUrl;
+$('openServers').onclick=()=>{showMenuPage('menuServers');refreshServers('',true);refreshServerHealth(true)};
+async function quickJoinBestLobby(){const b=$('quickJoin');if(b){b.disabled=true;b.textContent='⏳ بنبحث عن أفضل ردهة...'}try{const r=await fetch(new URL('/api/lobbies',location.origin),{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();const candidates=(data.lobbies||[]).filter(l=>l&&l.id&&Number(l.max)>Number(l.players));if(!candidates.length)throw Error('لا توجد ردهات متاحة الآن');candidates.sort((a,b)=>(a.players/a.max)-(b.players/b.max)||a.players-b.players);const best=candidates[0];say('⚡ اخترنا الردهة #'+best.id+' لأنها الأقل ازدحامًا');connectToServer(best.id)}catch(e){say('❌ تعذر الدخول السريع: '+(e.message||'فشل الاتصال'));}finally{if(b){b.disabled=false;b.textContent='⚡ دخول سريع لأفضل ردهة'}}}
+$('quickJoin').addEventListener('click',quickJoinBestLobby);
+let healthFetchController=null,healthFetchSeq=0;
+async function refreshServerHealth(force=false){
+ const card=$('serverHealthCard'),label=$('serverHealthText');if(!card||!label)return;
+ if(healthFetchController){if(!force)return;healthFetchController.abort();}
+ const controller=new AbortController();healthFetchController=controller;const seq=++healthFetchSeq;
+ label.textContent='جارٍ فحص الاتصال...';card.classList.remove('online','offline');
+ const timer=setTimeout(()=>controller.abort(),6500),t=performance.now();
+ try{
+  const r=await fetch(new URL('/api/health',location.origin),{cache:'no-store',signal:controller.signal,headers:{'Accept':'application/json'}});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();if(seq!==healthFetchSeq)return;
+  const ms=Math.round(performance.now()-t);if(d.ok===false)throw Error(d.status||'الخادم غير جاهز');
+  card.classList.add('online');label.textContent='متصل · '+ms+'ms · '+(d.onlinePlayers??'?')+'/'+(d.maxConnections??'?')+' لاعب · V'+String(d.version||'');
+ }catch(e){
+  if(seq!==healthFetchSeq)return;
+  card.classList.add('offline');label.textContent=e.name==='AbortError'?'انتهت مهلة الفحص بعد 6.5 ثوانٍ. اضغط فحص الآن لإعادة المحاولة.':'فشل الفحص: '+(e.message||'تعذر الوصول للخادم');
+ }finally{clearTimeout(timer);if(seq===healthFetchSeq)healthFetchController=null;}
+}
+$('serverHealthRefresh').addEventListener('click',()=>refreshServerHealth(true));
 $('mpSaveUrl').onclick=()=>{const v=$('mpServerUrl').value.trim();if(!v)return say('اكتب عنوان الخادم أولاً');localStorage.setItem('mp_server_url',v);mpServerUrl=v;say('✅ تم حفظ عنوان الخادم')};
 $('plistbtn').onclick=()=>{if(netConnected)renderModal('plist')};
 setInterval(()=>{if(!$('menuServers').hidden){refreshServers($('lobbySearch')?.value||'');refreshServerHealth()}},30000);
