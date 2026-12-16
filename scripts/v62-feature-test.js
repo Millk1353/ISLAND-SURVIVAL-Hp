@@ -4,7 +4,7 @@ const html=fs.readFileSync(path.join(__dirname,'..','public','index.html'),'utf8
 const server=fs.readFileSync(path.join(__dirname,'..','server','server.js'),'utf8');
 const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,'..','package.json'),'utf8'));
 const checks=[
- ['version 64 health endpoint',/version:'64\.0\.0'/.test(server)&&pkg.version==='64.0.0'],
+ ['version 65 health endpoint',/version:'65\.0\.0'/.test(server)&&pkg.version==='65.0.0'],
  ['phantom gated by three full days awake',/daysAwake>=3/.test(html)&&/lastSleepDay/.test(html)],
  ['sleeping resets phantom insomnia in solo and multiplayer',/lastSleepDay=Math\.floor\(day\/DAY_LEN\)/.test(html)&&/sleptById===netId/.test(html)],
  ['zombie husk skeleton stray ignite in daylight',/\['zombie','husk','skeleton','stray'\]\.includes\(m\.type\)/.test(html)],

@@ -1,13 +1,13 @@
 {
   "name": "island-survival",
-  "version": "64.0.0",
-  "description": "ISLAND SURVIVAL V64 - responsive Android menu, reliable account auth and fast server checks",
+  "version": "65.0.0",
+  "description": "ISLAND SURVIVAL V65 - Android visual viewport and reliable same-origin account auth",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
     "check": "node --check server/server.js && npm run check:client",
     "check:client": "node scripts/check-client.js",
-    "test": "node scripts/combat-mining-test.js && node scripts/smoke-test.js && node scripts/v53-feature-test.js && node scripts/v54-regression-test.js && node scripts/v55-commands-test.js && node scripts/v57-config-test.js && node scripts/v62-feature-test.js && node scripts/v63-feature-test.js && node scripts/v64-feature-test.js",
+    "test": "node scripts/combat-mining-test.js && node scripts/smoke-test.js && node scripts/v53-feature-test.js && node scripts/v54-regression-test.js && node scripts/v55-commands-test.js && node scripts/v57-config-test.js && node scripts/v62-feature-test.js && node scripts/v63-feature-test.js && node scripts/v64-feature-test.js && node scripts/v65-feature-test.js",
     "test:rules": "node scripts/combat-mining-test.js",
     "test:e2e": "node scripts/e2e-browser-test.js"
   },
