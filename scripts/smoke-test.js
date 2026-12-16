@@ -61,7 +61,7 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
  try {
   startServer();
   let health=await waitReady();
-  if(!health.data.ok||health.data.version!=='60.0.0'||!health.data.persistentStorageConfigured)throw Error('health endpoint or persistent storage indicator failed');
+  if(!health.data.ok||health.data.version!=='63.0.0'||!health.data.persistentStorageConfigured)throw Error('health endpoint or persistent storage indicator failed');
   const registered=await request('/api/auth/register','POST',{name:'حساب_اختبار',password:'strong-pass-52'});
   if(registered.status!==201||!registered.data.token||registered.data.account?.name!=='حساب_اختبار')throw Error('account registration failed: '+JSON.stringify(registered.data));
   let authToken=registered.data.token;const accountId=registered.data.account.id;
@@ -89,7 +89,9 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
   if(p3.welcome.lobbyId!=='002')throw Error('full lobby did not redirect player to lobby 002: '+p3.welcome.lobbyId);
   // Each lobby has an independent persistent world and spawn point.
   p3.send({t:'state',x:3200,y:640,face:1,skin:0});p3.send({t:'position:init',x:3200,y:640});
-  p3.send({t:'block',x:100,y:20,tile:1});
+  // Move just outside the protected spawn radius while keeping the target in edit reach.
+  p3.send({t:'state',x:3600,y:640,face:1,skin:0});
+  p3.send({t:'block',x:112,y:20,tile:1});
   const p1Reconnected=await wsJoin(guestIds[0],'001');
   if(p1Reconnected.welcome.lobbyId!=='001')throw Error('reconnecting guest did not reclaim its existing lobby slot');
   const afterReconnect=await request('/api/lobbies');
@@ -123,8 +125,13 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
   await wait(450);p1Reconnected.send({t:'state',x:1600,y:1000,face:1,skin:0});await wait(60);p1Reconnected.send({t:'teleport:random'});await wait(100);
   if(!p1Reconnected.messages.some(m=>m.t==='teleport:result'&&m.ok&&m.kind==='random'&&Math.abs(m.x-1600)>1000))throw Error('random world teleport failed');
   p1Reconnected.send({t:'position:init',x:444,y:555});
-  p1Reconnected.send({t:'world:sync',crops:{'8,9':{x:8,y:9,soilX:8,soilY:10,kind:'wheat',at:12,stage:2}},chestData:{'5,6':{iron_ingot:3}},furnaceData:{'7,8':{raw:2,fuel:4,cooked:1,progress:2,running:true,queue:[],outputs:{iron_ingot:1}}}});
-  const persistentMobId=p1Reconnected.welcome.id+'-pet-test';p1Reconnected.send({t:'mob:spawn',mob:{id:persistentMobId,type:'wolf',x:1700,y:900,hp:16,maxHp:16}});await wait(60);p1Reconnected.send({t:'mob:state',id:persistentMobId,state:{tamed:true,baby:false,sitting:true,hp:16,x:1710,y:900,face:1}});
+  p1Reconnected.send({t:'world:sync',baseRevision:p1Reconnected.welcome.worldDataRevision||0,crops:{'8,9':{x:8,y:9,soilX:8,soilY:10,kind:'wheat',at:12,stage:2}},chestData:{'5,6':{iron_ingot:3}},furnaceData:{'7,8':{raw:2,fuel:4,cooked:1,progress:2,running:true,queue:[],outputs:{iron_ingot:1}}}});
+  await wait(80);
+  // A second client with an older revision must not overwrite the first client's newer world snapshot.
+  p2.send({t:'world:sync',baseRevision:p2.welcome.worldDataRevision||0,crops:{},chestData:{},furnaceData:{}});
+  await wait(100);
+  if(!p2.messages.some(m=>m.t==='world:sync'&&m.revision>0&&m.crops?.['8,9']?.stage===2))throw Error('stale world snapshot was not replaced by authoritative state');
+  const persistentMobId=p1Reconnected.welcome.id+'-pet-test';p1Reconnected.send({t:'mob:spawn',mob:{id:persistentMobId,type:'wolf',x:1700,y:900,hp:16,maxHp:16}});await wait(60);p1Reconnected.send({t:'mob:state',id:persistentMobId,state:{tamed:true,baby:false,sitting:true,hp:16,x:1710,y:900,face:1}});await wait(60);p2.send({t:'mob:death',id:persistentMobId});await wait(60);if(p1Reconnected.messages.some(m=>m.t==='mob:death'&&m.id===persistentMobId))throw Error('a different player deleted another account-owned mob');
   const privateCreate=await request('/api/admin/lobbies','POST',{name:'private-test',private:true},{'x-admin-key':'test-admin-secret'});
   if(privateCreate.status!==201||!privateCreate.data.inviteCode)throw Error('private lobby creation did not return a private invite code');
   let denied=false;try{await wsJoin('guest_'+crypto.randomBytes(12).toString('hex'),privateCreate.data.lobby.id,'wrong-code')}catch(e){denied=/دعوة|رمز/.test(e.message)}
@@ -153,8 +160,9 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
   if(worldFile['lobby:001'].spawn?.x!==444)throw Error('lobby spawn point was not persisted');
   if(worldFile['lobby:001'].crops?.['8,9']?.stage!==2||worldFile['lobby:001'].chestData?.['5,6']?.iron_ingot!==3)throw Error('crop or chest contents were not persisted');
   if(worldFile['lobby:001'].furnaceData?.['7,8']?.fuel!==4)throw Error('furnace state was not persisted');
+  if(!(worldFile['lobby:001'].dataRevision>0))throw Error('world data revision was not persisted');
   if(worldFile['lobby:001'].mobs?.[persistentMobId]?.tamed!==true||worldFile['lobby:001'].mobs?.[persistentMobId]?.sitting!==true)throw Error('tamed pet state was not persisted');
-  if(worldFile['lobby:002']?.edits?.['3']?.['644']!==1)throw Error('lobby 002 edits were not isolated and persisted');
+  if(worldFile['lobby:002']?.edits?.['3']?.['656']!==1)throw Error('lobby 002 edits were not isolated and persisted');
   const playerFile=JSON.parse(fs.readFileSync(path.join(dataDir,'players.json'),'utf8'));
   const profile=playerFile['lobby:001'][guestIds[0]];
   if(!profile?.homes?.['بيتي']||profile.homes['بيتي'].x!==1234)throw Error('saved home was not persisted');
@@ -175,6 +183,7 @@ async function wsJoin(guestId, lobby='001', invite='', token='') {
   authPlayer.socket.end();
   const guestAfterRestart=await wsJoin(guestIds[0],'001');
   if(guestAfterRestart.welcome.accountId!==guestIds[0])throw Error('guest identity did not survive server restart');
+  if(!(guestAfterRestart.welcome.worldDataRevision>0))throw Error('world data revision did not survive server restart');
   if(!guestAfterRestart.welcome.edits||!guestAfterRestart.welcome.edits['0']||guestAfterRestart.welcome.edits['0']['0']!==1)throw Error('world block snapshot did not survive restart for a newly joining player');
   if(!guestAfterRestart.welcome.mobs?.some(m=>m.id===persistentMobId&&m.tamed&&m.sitting))throw Error('persistent tamed animal was not sent to a late joiner after restart');
   if(!guestAfterRestart.welcome.tribe||guestAfterRestart.welcome.tribe.name!=='اختبار القبيلة')throw Error('tribe membership did not survive restart');

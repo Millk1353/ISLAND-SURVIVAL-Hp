@@ -574,6 +574,46 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
 @media(prefers-reduced-motion:reduce){.mc-page button,.home-actions button,.home-secondary button,.social-panel button,.mc-big{transition:none}}
 </style>
 
+
+<style id="v62-menu-refresh">
+/* V62 mobile-first menu refresh: stronger hierarchy, clear cards and touch targets. */
+#start{background:radial-gradient(ellipse at 50% 12%,#3c8791 0%,#173d4b 43%,#091b2a 100%);}
+#start:before{background:linear-gradient(180deg,#8ed8dc22 0%,#07152266 100%);}
+.mc-menu-shell{width:min(980px,98vw);height:min(96dvh,820px);border:1px solid #8bd3d277;border-radius:22px!important;background:linear-gradient(145deg,#0d2537f5 0%,#123b49f5 52%,#10283af5 100%);box-shadow:0 24px 90px #000b,0 0 0 1px #d2fff01a inset;}
+.mc-menu-head{height:64px;padding:0 18px;background:linear-gradient(90deg,#102c3b,#1d5260);border-bottom:1px solid #a6e8df33;}
+.mc-brand b{letter-spacing:1.2px;font-size:clamp(16px,2.5vw,22px);}
+.mc-brand small{color:#a9d8d5;}
+.mc-menu-main{padding:clamp(12px,2.5vw,24px);}
+.home-hero{max-width:850px;padding:10px clamp(10px,2vw,24px)!important;}
+.hero-kicker{background:#0c2c36aa;border:1px solid #8ce0cf66;border-radius:999px;color:#d9fff2;}
+.hero-logo{margin:clamp(8px,2vh,20px) 0;}
+.hero-island{filter:drop-shadow(0 8px 12px #0008);}
+.hero-logo h1{letter-spacing:2px;text-shadow:0 5px 18px #0008;}
+.hero-scene{border:1px solid #a6e9d044;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px #0005;}
+.home-actions{gap:10px;}
+.home-actions .mc-big{min-height:52px;border-radius:13px!important;border:1px solid #c3e5e4aa;font-size:clamp(12px,1.8vw,16px);box-shadow:0 4px 0 #071a25,0 9px 20px #0003;}
+.home-actions #continueWorld{background:linear-gradient(145deg,#f3ca78,#b97932);color:#1a2c34;border-color:#ffe7ac;text-shadow:none;}
+.home-actions #openServers{background:linear-gradient(145deg,#267f84,#15505e);border-color:#9ce7db;}
+.home-actions #quickJoin{background:linear-gradient(145deg,#328b6d,#1d604e);border-color:#a1edc4;}
+.home-secondary .mc-big{border-radius:11px!important;background:linear-gradient(145deg,#29485a,#1a3446);border:1px solid #8cb7c466;}
+.mc-page{width:min(650px,100%);padding:clamp(12px,2vw,20px);border:1px solid #9bd6d033;border-radius:18px;background:linear-gradient(145deg,#17384aeF,#102a3bed);box-shadow:0 12px 35px #0004;}
+.mc-page-title{padding-bottom:10px;border-bottom:1px solid #b6e4df33;}
+.mc-page h2{color:#f3fbff;}
+.mc-field{color:#d9edf0;}
+.mc-field input,.world-config select,.world-config input{border:1px solid #8ac6c455!important;border-radius:11px!important;background:#091e2d!important;min-height:42px;}
+.world-config{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.world-config label{padding:10px;border:1px solid #8ac6c433;border-radius:12px;background:#0b2635aa;}
+.world-config label:last-child{grid-column:1/-1;}
+#newworld{min-height:54px;border-radius:13px!important;background:linear-gradient(145deg,#f1c66e,#a96b2b);color:#1a2a31;text-shadow:none;border-color:#ffe5a5;}
+.server-health,.guest-panel,.server-card,.mc-world-row{border-radius:13px!important;border:1px solid #8dd7cb55;background:linear-gradient(120deg,#123746,#102c3b);}
+.server-list{gap:10px;}
+.server-card{padding:12px;}
+.server-card .mc-big{border-radius:10px!important;}
+.mc-menu-footer{padding:8px 12px;color:#9fc8c8;background:#0a202c88;border-top:1px solid #9dd9d322;}
+@media(max-width:700px){.mc-menu-shell{width:100vw;height:100dvh;max-height:100dvh;border-radius:0!important}.mc-menu-head{height:56px}.mc-menu-main{padding:10px}.mc-page{padding:12px}.home-actions .mc-big{min-height:46px}.world-config{grid-template-columns:1fr 1fr}.world-config label:last-child{grid-column:1/-1}}
+@media(max-height:430px) and (orientation:landscape){.mc-menu-head{height:38px}.mc-menu-main{padding:6px}.mc-page{padding:8px}.home-hero{padding:2px 10px!important}.hero-scene{height:56px;margin:2px 0 4px}.home-actions .mc-big{min-height:34px}.world-config{margin:4px 0}.world-config label{padding:5px}.world-config select,.world-config input{min-height:30px;height:30px}}
+</style>
+
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -628,7 +668,7 @@ html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
 <div class="mp-name-row"><input id="mpServerUrl" placeholder="عنوان الخادم (ws:// أو wss://)"><button class="mc-big secondary" id="mpSaveUrl" style="min-height:40px;margin:0;padding:6px 14px;font-size:12px">حفظ العنوان</button></div>
 <div style="display:flex;gap:7px;margin:8px 0"><input id="lobbySearch" class="mc-field" style="flex:1;min-width:0" placeholder="ابحث برقم الردهة أو اسمها"><button class="mc-big secondary" id="lobbySearchBtn" style="margin:0;min-height:42px">بحث</button></div><div id="savedLobbyList" class="server-list"></div><h3 style="margin:12px 0 6px">كل الردهـات</h3><div id="serverList" class="server-list"></div>
 <p class="menu-foot">الردهـات تُنشأ تلقائيًا عند امتلاء السابقة، ولا تُحذف عند خروج اللاعبين. احفظ رقم ردهتك للعودة إلى عالمك.</p></section>
-<section id="menuOptions" class="mc-page" hidden><div class="mc-page-title"><button class="mc-back" data-back>‹</button><h2>الإعدادات</h2></div><div class="menu-settings open"><label>الصعوبة<select id="menuDifficulty"><option value="easy">سهل</option><option value="normal">عادي</option><option value="hard">صعب</option></select></label><label>حجم التحكم<input id="menuTouchScale" type="range" min="0.85" max="1.25" step="0.05" value="1"></label><label class="menu-check"><input id="menuShowHints" type="checkbox" checked> إظهار التلميحات</label></div></section></main><footer class="mc-menu-footer">ISLAND SURVIVAL V53 · احفظ تقدمك بحسابك</footer></div></div>
+<section id="menuOptions" class="mc-page" hidden><div class="mc-page-title"><button class="mc-back" data-back>‹</button><h2>الإعدادات</h2></div><div class="menu-settings open"><label>الصعوبة<select id="menuDifficulty"><option value="easy">سهل</option><option value="normal">عادي</option><option value="hard">صعب</option></select></label><label>حجم التحكم<input id="menuTouchScale" type="range" min="0.85" max="1.25" step="0.05" value="1"></label><label class="menu-check"><input id="menuShowHints" type="checkbox" checked> إظهار التلميحات</label></div></section></main><footer class="mc-menu-footer">ISLAND SURVIVAL V62 · بقاء حيّ وعالمك يتطور</footer></div></div>
 <div id="accountDialog" hidden style="position:fixed;inset:0;z-index:120;background:#06111ddd;display:none;align-items:center;justify-content:center;padding:14px;direction:rtl"><div class="account-card"><button type="button" id="closeAccount" class="account-close">✕</button><h2>حساب ISLAND SURVIVAL</h2><p>احفظ اسمك وتقدمك لتكمل من نفس الحساب.</p><div class="account-tabs"><button id="authLoginTab" class="active">تسجيل الدخول</button><button id="authRegisterTab">إنشاء حساب</button></div><label>اسم الحساب<input id="authName" maxlength="20" autocomplete="username" placeholder="اسم من 3 إلى 20 حرفًا"></label><label>كلمة السر<input id="authPassword" type="password" maxlength="128" autocomplete="current-password" placeholder="6 أحرف على الأقل"></label><button id="authSubmit" class="mc-big">تسجيل الدخول</button><small id="authMessage">حسابك يحفظ تقدم السيرفرات على الخادم، وعوالم السولو على هذا الجهاز.</small><button id="authLogout" class="mc-big secondary" style="display:none">تسجيل الخروج</button></div></div>
 <div id="artGuide" hidden style="position:fixed;inset:0;z-index:80;background:#050b14ee;overflow:auto;padding:14px;touch-action:pan-y"><div style="max-width:1100px;margin:auto;background:#15263b;border:2px solid #d69b45;border-radius:16px;padding:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><b style="font-size:18px">🎨 دليل رسومات اللعبة</b><button id="closeArtGuide" class="mc-big secondary" style="width:auto;min-height:40px;margin:0;padding:6px 14px">إغلاق ✕</button></div><p style="font-size:12px;color:#c5d5e5">مرجع الموارد والبلوكات والقوائم وأزرار التحكم المرفق مع نسخة اللعبة.</p><h3>الموارد والقوائم والتحكم</h3><img src="/assets/resource-and-ui-art.jpg" alt="رسومات الموارد والقوائم وأزرار التحكم" style="display:block;width:100%;height:auto;border-radius:10px"><h3>البلوكات وأشكال الموارد</h3><img src="/assets/block-and-controls-art.jpg" alt="رسومات البلوكات والموارد" style="display:block;width:100%;height:auto;border-radius:10px"></div></div>
 <div id="rotate">↻<br>لف الهاتف للوضع الأفقي<br><span style="font-size:13px;color:#9eb3c5">اللعبة مصممة للعب بالعرض فقط</span></div>
@@ -717,12 +757,14 @@ for(const block of BL){if(block&&/(^|_)log$/.test(block[0]))block[3]=.42;}
 BL.push(['copper_block','كتلة نحاس','🟠',4,1,'copper_block',1,'#bd7047'],['cut_copper','نحاس مقطّع','🟧',4,1,'cut_copper',1,'#c78358'],['oxidized_copper','نحاس متأكسد','🟩',4,1,'oxidized_copper',1,'#4c9b83'],['enchanting_table','مكتبة التطوير','📚',4,1,'enchanting_table',1,'#6545a8'],['bookshelf','رف كتب','📚',2,0,'bookshelf',1,'#8a5a32']);
 const ID={};BL.forEach((b,i)=>{if(b)ID[b[0]]=i});
 // Build non-solid tile lookup only after ID has been populated.
-const NS=[];[ID.water,ID.leaves,ID.crop,ID.torch,ID.campfire,ID.mushroom,ID.end_crystal,ID.chorus,ID.lava,ID.story_portal,ID.tower_portal,ID.exit_portal,ID.fungus_block,...Object.keys(ID).filter(k=>k==='log'||/_log$/.test(k)).map(k=>ID[k])].forEach(i=>{if(i!==undefined)NS[i]=1});
+const NS=[];[ID.water,ID.leaves,ID.crop,ID.torch,ID.campfire,ID.mushroom,ID.end_crystal,ID.chorus,ID.lava,ID.story_portal,ID.tower_portal,ID.exit_portal,ID.fungus_block].forEach(i=>{if(i!==undefined)NS[i]=1}); // V63: natural tree trunks are pass-through; edited/placed logs collide.
 /* === V15: real door system (open/close state, blocking, persistence, MP sync) === */
 let doorData={};let applyingRemote=false;
 function doorKey(x,y){return x+','+y}
 function doorOpenAt(x,y){const d=doorData[doorKey(x,y)];return !!(d&&d.open)}
-function solidFor(t,tx,ty){return t&&!NS[t]&&!(t===ID.door&&doorOpenAt(tx,ty))}
+function isLogBlock(t){return [ID.log,ID.oak_log,ID.spruce_log,ID.birch_log,ID.jungle_log,ID.acacia_log,ID.dark_oak_log,ID.mangrove_log,ID.cherry_log].includes(t)}
+function isPlayerPlacedBlock(t,tx,ty){if(!isLogBlock(t))return true;const cx=Math.floor(tx/CH),idx=ty*CH+(tx&(CH-1));return !!(edits[cx]&&Object.prototype.hasOwnProperty.call(edits[cx],idx)&&edits[cx][idx]===t)}
+function solidFor(t,tx,ty){return !!t&&!NS[t]&&isPlayerPlacedBlock(t,tx,ty)&&!(t===ID.door&&doorOpenAt(tx,ty))}
 function toggleDoor(x,y,remote){const k=doorKey(x,y);const d=doorData[k]||(doorData[k]={open:false});d.open=!d.open;sfx('place');say(d.open?'🚪 فتحت الباب':'🚪 أغلقت الباب');if(!remote&&netConnected&&net)sendMsg({t:'door',x:x,y:y,open:d.open})}
 const ITEMS={};
 ['dirt','stone','wood','leaves','plank','workbench','sand','clay','gravel'].forEach(k=>{const b=BL[ID[k]];ITEMS[k]={n:b[1],e:b[2],b:ID[k]}});
@@ -1008,7 +1050,7 @@ function genChunk(cx){const d=new Uint8Array(CH*H),h=new Int16Array(CH),x0=cx*CH
        const tx=x0+5+vi*4,px=tx*TILE+TILE/2;
        if(!mobs.some(m=>m.type==='villager'&&Math.abs(m.x-px)<TILE*1.5)){
          const prof=professions[(hsh(cx,711+vi,S)*professions.length)|0];
-         mobs.push({type:'villager',x:px,y:(surf(tx)-1)*TILE,vx:0,vy:0,face:1,hp:30,maxHp:30,hostile:false,age:0,attack:0,profession:prof,home:vx});
+         const homeTile=vi%2===0?x0+6:x0+22,homeX=homeTile*TILE+TILE/2; mobs.push({type:'villager',x:px,y:(surf(tx)-1)*TILE,vx:0,vy:0,face:1,hp:30,maxHp:30,hostile:false,age:0,attack:0,profession:prof,home:vx,homeX,homeY:(surf(homeTile)-1)*TILE});
        }
      }
      const gx=(x0+16)*TILE+TILE/2;
@@ -1084,6 +1126,8 @@ let viewW=0,viewH=0,ws=1,camX=0,camY=0,camInit=false,last=0,acc=0,items={},selec
 let mineBtn=false,mineMouse=false,mineTouch=false,mineAutoT=0,mine={x:0,y:0,p:0},aim={x:0,y:0},aimT=0,jb=0,coy=0,airTop=0,hintT=0,lastUi='',saveT=0;
 const player={x:0,y:0,vx:0,vy:0,w:21,h:29,on:false,hp:100,food:100,thirst:100,face:1,xp:0,level:1};
 let mobs=[],mobTimer=0,attackCooldown=0,dayCount=0,crops={},chestData={},furnaceData={},weather='clear',weatherTimer=0,damageFlash=0,bedSpawn=null;
+// Minecraft-style insomnia: phantoms become eligible after three complete in-game days without sleeping.
+let lastSleepDay=0;
 let attackHeld=false;
 const HINT='اكسر الأشجار والحجر واجمع الموارد لتصنع أدواتك';
 function say(m){const h=$('hint');h.textContent=m;h.style.opacity='1';h.style.transform='translateX(-50%) translateY(0)';clearTimeout(hintT);hintT=setTimeout(()=>{h.textContent=HINT;},2200)}
@@ -1094,7 +1138,7 @@ function itemStackLimit(k){return NON_STACKABLE.test(k)?1:STACK_LIMIT}
 function inventoryUsedSlots(source=items){return Object.entries(source).reduce((sum,[k,v])=>sum+(v>0?Math.ceil(v/itemStackLimit(k)):0),0)}
 function canCarry(k,n=1){const current=items[k]||0,free=INVENTORY_SLOTS-inventoryUsedSlots();return Math.ceil((current+n)/itemStackLimit(k))-Math.ceil(current/itemStackLimit(k))<=free}
 function add(k,n=1){if(!ITEMS[k]||!Number.isFinite(n)||n<=0)return false;if(!canCarry(k,n)){say('🎒 الحقيبة ممتلئة! لم يتم جمع '+(ITEMS[k]?.n||k)+' على الأرض');return false}items[k]=(items[k]||0)+n;renderHot();spawnPickup(k);sfx('pickup');return true}
-function gainXP(n){player.xp=(player.xp||0)+n;const need=(player.level||1)*30;if(player.xp>=need){player.xp-=need;player.level=(player.level||1)+1;say('⭐ ارتقيت للمستوى '+player.level+'!');sfx('level');player.hp=Math.min(100,player.hp+15)}}
+function gainXP(n){n=Math.max(0,Math.floor(Number(n)||0));if(!n)return;player.xp=(player.xp||0)+n;const need=(player.level||1)*30;if(player.xp>=need){player.xp-=need;player.level=(player.level||1)+1;say('⭐ ارتقيت لمستوى العالم '+player.level+'!');sfx('level');player.hp=Math.min(100,player.hp+15)}if(authAccount)queueAccountXP(n)}
 function take(k,n=1){if(commandGameMode==='creative')return true;if((items[k]||0)<n)return false;items[k]-=n;renderHot();return true}
 const pickTier=()=>items.pick5>0&&(durability.pick5??420)>0?5:items.pick4>0&&(durability.pick4??320)>0?4:items.pick3>0&&(durability.pick3??240)>0?3:items.pick2>0&&(durability.pick2??150)>0?2:items.pick1>0&&(durability.pick1??100)>0?1:0;MULT.push(8);
 function findSafePlayerSpawn(preferred=8){
@@ -1445,11 +1489,11 @@ function place(){
 let soloCloudTimer=null,soloCloudLoading=false;
 function queueSoloCloudSave(snapshot){if(!authToken||!authAccount||!String(activeSaveKey).includes('solo'))return;if(soloCloudTimer)clearTimeout(soloCloudTimer);soloCloudTimer=setTimeout(async()=>{try{await fetch(apiBase()+'/api/account/solo',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+authToken},body:JSON.stringify({key:activeSaveKey,save:snapshot,slots:worldSlots()})})}catch(e){console.warn('Cloud solo save pending:',e.message)}},1200);}
 async function restoreSoloCloudSave(){if(!authToken||!authAccount)return false;try{const d=await authRequest('/api/account/solo');let restored=false;for(const [key,value] of Object.entries(d.saves||{})){if(value&&value.player){localStorage.setItem(key,JSON.stringify(value));restored=true}}if(Array.isArray(d.slots)&&d.slots.length)localStorage.setItem(worldSlotsKey(),JSON.stringify(d.slots));return restored;}catch(e){console.warn('Cloud solo restore:',e.message)}return false;}
-function save(showMsg){try{const data={version:56,hotbar:HOT,enchantments,S,commandGameMode,worldSeed,worldType,skinIndex,settings,player:{...player},items,day,edits,mobs,crops,chestData,furnaceData,weather,equipment,durability,bedSpawn,doorData,story};localStorage.setItem(activeSaveKey,JSON.stringify(data));queueSoloCloudSave(data);if(showMsg){say('💾 تم حفظ العالم');sfx('save')}}catch(e){}}
+function save(showMsg){try{const data={version:62,hotbar:HOT,enchantments,S,commandGameMode,worldSeed,worldType,skinIndex,settings,player:{...player},items,day,lastSleepDay,edits,mobs,crops,chestData,furnaceData,weather,equipment,durability,bedSpawn,doorData,story};localStorage.setItem(activeSaveKey,JSON.stringify(data));queueSoloCloudSave(data);if(showMsg){say('💾 تم حفظ العالم');sfx('save')}}catch(e){}}
 function load(){try{const raw=localStorage.getItem(activeSaveKey);if(!raw)return null;const d=JSON.parse(raw);if(!d||!d.player)return 'legacy';
  chunks.clear();for(const k in edits)delete edits[k];mobs=[];crops={};chestData={};furnaceData={};doorData={};weather='clear';equipment={helmet:null,chest:null,legs:null,boots:null,shield:null};durability={};
- S=d.S||1;commandGameMode=['survival','creative','adventure'].includes(d.commandGameMode)?d.commandGameMode:'survival';worldSeed=d.worldSeed||S;worldType=d.worldType||'classic';skinIndex=d.skinIndex??0;if($('mainSkinPick'))$('mainSkinPick').value=String(skinIndex);if($('skinpick'))$('skinpick').value=String(skinIndex);settings=Object.assign(settings,d.settings||{});applySettings();Object.assign(player,d.player);items=d.items||{};HOT=Array.isArray(d.hotbar)?Array.from({length:8},(_,i)=>d.hotbar[i]||null):Array(8).fill(null);day=d.day||0;mobs=Array.isArray(d.mobs)?d.mobs:[];crops=d.crops||{};chestData=d.chestData||{};furnaceData=d.furnaceData||{};weather=d.weather||'clear';equipment=Object.assign({helmet:null,chest:null,legs:null,boots:null,shield:null},d.equipment||{});durability=d.durability||{};enchantments=d.enchantments||{};bedSpawn=d.bedSpawn||null;doorData=d.doorData||{};story=Object.assign(makeDefaultStory(),d.story||{});Object.assign(edits,d.edits||{});chunks.clear();primeWorldAroundPlayer(3);if(hit())unstick();ensureStarterEntities();return true}catch(e){return 'legacy'}}
-function newWorld(seedValue=null,typeValue=null){S=seedValue==null?((Math.random()*1e9|0)+1):((Math.abs(Number(seedValue))||1)>>>0);worldSeed=S;worldType=typeValue||'classic';chunks.clear();for(const k in edits)delete edits[k];mobs=[];crops={};chestData={};furnaceData={};bedSpawn=null;doorData={};equipment={helmet:null,chest:null,legs:null,boots:null,shield:null};durability={};enchantments={};items={};HOT=Array(8).fill(null);selected=0;day=DAY_LEN/3;player.hp=100;player.food=100;player.thirst=100;player.poison=0;player.xp=0;player.level=1;player.vx=player.vy=0;camInit=false;mine.p=0;mineBtn=mineMouse=mineTouch=false;if(typeof makeDefaultStory==='function')story=makeDefaultStory();spawn();}
+ S=d.S||1;commandGameMode=['survival','creative','adventure'].includes(d.commandGameMode)?d.commandGameMode:'survival';worldSeed=d.worldSeed||S;worldType=d.worldType||'classic';skinIndex=d.skinIndex??0;if($('mainSkinPick'))$('mainSkinPick').value=String(skinIndex);if($('skinpick'))$('skinpick').value=String(skinIndex);settings=Object.assign(settings,d.settings||{});applySettings();Object.assign(player,d.player);items=d.items||{};HOT=Array.isArray(d.hotbar)?Array.from({length:8},(_,i)=>d.hotbar[i]||null):Array(8).fill(null);day=d.day||0;lastSleepDay=Number.isFinite(Number(d.lastSleepDay))?Math.max(0,Math.floor(Number(d.lastSleepDay))):Math.floor(day/DAY_LEN);mobs=Array.isArray(d.mobs)?d.mobs:[];crops=d.crops||{};chestData=d.chestData||{};furnaceData=d.furnaceData||{};weather=d.weather||'clear';equipment=Object.assign({helmet:null,chest:null,legs:null,boots:null,shield:null},d.equipment||{});durability=d.durability||{};enchantments=d.enchantments||{};bedSpawn=d.bedSpawn||null;doorData=d.doorData||{};story=Object.assign(makeDefaultStory(),d.story||{});Object.assign(edits,d.edits||{});chunks.clear();primeWorldAroundPlayer(3);if(hit())unstick();ensureStarterEntities();return true}catch(e){return 'legacy'}}
+function newWorld(seedValue=null,typeValue=null){S=seedValue==null?((Math.random()*1e9|0)+1):((Math.abs(Number(seedValue))||1)>>>0);worldSeed=S;worldType=typeValue||'classic';chunks.clear();for(const k in edits)delete edits[k];mobs=[];crops={};chestData={};furnaceData={};bedSpawn=null;doorData={};equipment={helmet:null,chest:null,legs:null,boots:null,shield:null};durability={};enchantments={};items={};HOT=Array(8).fill(null);selected=0;day=DAY_LEN/3;lastSleepDay=Math.floor(day/DAY_LEN);player.hp=100;player.food=100;player.thirst=100;player.poison=0;player.xp=0;player.level=1;player.vx=player.vy=0;camInit=false;mine.p=0;mineBtn=mineMouse=mineTouch=false;if(typeof makeDefaultStory==='function')story=makeDefaultStory();spawn();}
 function unstick(){let tries=0;while(hit()&&tries++<40)player.y-=TILE;if(hit())spawn()}
 function resize(){viewW=canvas.width=innerWidth*devicePixelRatio;viewH=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px'}
 
@@ -2056,7 +2100,8 @@ function stage2Spawn(night,x){
  if(Math.random()<.16&&count('drowned')<2){for(let k=0;k<14;k++){const wx=px+(Math.random()<.5?-1:1)*(8+(Math.random()*16|0));const w=findWaterSpawn(wx);if(w){pushMob('drowned',w.x,w.y);return}}}
  if(night){
    const outdoors=player.y/TILE<surf(px)+4;
-   if(outdoors&&count('phantom')<2&&Math.random()<.22){pushMob('phantom',player.x+(Math.random()<.5?-1:1)*(160+Math.random()*140),player.y-170);return}
+   const daysAwake=Math.max(0,Math.floor(day/DAY_LEN)-lastSleepDay);
+   if(outdoors&&daysAwake>=3&&count('phantom')<2&&Math.random()<.22){pushMob('phantom',player.x+(Math.random()<.5?-1:1)*(160+Math.random()*140),player.y-170);return}
    const pool=['zombie','zombie','slime','skeleton','spider','creeper','witch','pillager'];const b=biome(x);if(b===0)pool.push('husk','husk');if(b===5)pool.push('stray','stray','bogged');if(deep)pool.push('silverfish','endermite');if(deep&&Math.random()<.055)pool.push('warden');if(Math.random()<.035)pool.push('vindicator','evoker','ravager','vex');let t=pool[Math.random()*pool.length|0];
    if(t==='witch'&&count('witch')>=1)t='zombie';if(t==='pillager'&&(count('pillager')>=3||biome(x)===0))t='skeleton';
    spawnMob(t,x);return;
@@ -2068,8 +2113,12 @@ function stage2Spawn(night,x){
    if(Math.random()<.07)pool.push('cat');if(Math.random()<.035)pool.push('bee');
    for(let k=-10;k<=10;k+=2)if(waterColumn(x+k)){pool.push('duck','duck','duck');break}
    const t=pool[Math.random()*pool.length|0];
-   if(count(t)>=(t==='bear'?1:t==='wolf'||t==='horse'||t==='cat'?3:5))return;
-   spawnMob(t,x);
+   const cap=t==='bear'?1:t==='wolf'||t==='horse'||t==='cat'?3:6;
+   if(count(t)>=cap)return;
+   // Natural animal spawns arrive in small groups and refill the nearby ecosystem over time.
+   const group=Math.min(cap-count(t),2+(Math.random()*2|0));
+   let spawned=0;for(let n=0;n<group;n++)if(spawnMob(t,x+n*2))spawned++;
+   if(!spawned&&count(t)<cap)spawnMob(t,x);
  }
 }
 function findMobSurfaceSpawn(x){
@@ -2114,7 +2163,7 @@ damageFlash=Math.max(0,damageFlash-dt);
  if(mobTimer>(worldType==='nether'?12:10.5)&&mobs.length<(worldType==='nether'?7:worldType==='end'?7:12)){mobTimer=0;let x=Math.floor(player.x/TILE)+(Math.random()<.5?-1:1)*(10+(Math.random()*16|0));for(let z=0;z<18&&waterColumn(x);z++)x+=Math.random()<.5?-1:1;if(worldType==='nether'){const pool=['piglin','piglin','blaze','wither_skeleton','magma_cube','hoglin','hoglin','zoglin'];spawnMob(pool[Math.random()*pool.length|0],x)}else if(worldType==='end'){const pool=['enderman','enderman','enderman','shulker','shulker','endermite'];spawnMob(pool[Math.random()*pool.length|0],x)}else stage2Spawn(night,x)}
  for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];if(m.remote)continue;m.age+=dt;m.attack-=dt;m.hitFlash=Math.max(0,(m.hitFlash||0)-dt);
    // Minecraft-like sunlight: zombies, skeletons and drowned ignite outdoors by day; shade/water protects them.
-   if(['zombie','skeleton','drowned'].includes(m.type)){
+   if(['zombie','husk','skeleton','stray'].includes(m.type)){
      const mx=Math.floor(m.x/TILE),my=Math.floor(m.y/TILE),surface=surf(mx);
      let shaded=false;for(let yy=Math.max(0,my-8);yy<my;yy++){if(solidFor(tileAt(mx,yy),mx,yy)){shaded=true;break}}
      const wet=tileAt(mx,my)===ID.water||tileAt(mx,my+1)===ID.water;
@@ -2122,7 +2171,7 @@ damageFlash=Math.max(0,damageFlash-dt);
      if(!night&&exposed){m.burning=(m.burning||0)+dt;if(m.burning>.65){m.hp-=dt*5;if(Math.random()<dt*8)spawnParticles(mx,my,'#ff8a32',1)}}else m.burning=0;
      if(m.hp<=0){announceMobDeath(m);mobs.splice(i,1);continue}
    }
-   if(m.type==='villager'){const danger=mobs.find(n=>n.hostile&&Math.abs(n.x-m.x)<TILE*7&&Math.abs(n.y-m.y)<TILE*3);if(danger){m.vx=(m.x<danger.x?-1:1)*62;m.panic=Math.max(m.panic||0,2.5)}else{m.panic=Math.max(0,(m.panic||0)-dt);m.vx=m.panic>0?m.vx:Math.sin(m.age*.48+(m.home||0))*(m.profession==='nitwit'?10:16)}if(Math.abs(m.vx)>.5)m.face=m.vx<0?-1:1}
+   if(m.type==='villager'){const danger=mobs.find(n=>n.hostile&&Math.abs(n.x-m.x)<TILE*8&&Math.abs(n.y-m.y)<TILE*4);const phase=((day%DAY_LEN)+DAY_LEN)%DAY_LEN/DAY_LEN;const nightNow=phase>.68||phase<.16;if(!Number.isFinite(m.homeX))m.homeX=m.x;if(!Number.isFinite(m.homeY))m.homeY=m.y;let target=m.homeX;if(danger){target=m.x<danger.x?m.x-TILE*7:m.x+TILE*7;m.panic=3;m.runHome=true}else if(nightNow){m.runHome=true;target=m.homeX}else{m.runHome=false;target=m.homeX+Math.sin(m.age*.16+(m.home||0))*TILE*3}const dx=target-m.x;if(Math.abs(dx)>TILE*.55){m.vx=Math.sign(dx)*(danger?86:nightNow?48:24);const ahead=Math.floor((m.x+Math.sign(dx)*13)/TILE),feet=Math.floor((m.y+12)/TILE);if(solidFor(tileAt(ahead,feet-1),ahead,feet-1)||solidFor(tileAt(ahead,feet-2),ahead,feet-2)){if(m.on||feetSolid(m.y+2))m.vy=-205}}else m.vx=0;if(Math.abs(m.vx)>.5)m.face=m.vx<0?-1:1}
    else if(m.type==='iron_golem'){if(m.hp<=0){add('iron',3);announceMobDeath(m);mobs.splice(i,1);continue}const threat=mobs.find(n=>n.hostile&&Math.abs(n.x-m.x)<TILE*9);if(threat){m.face=threat.x<m.x?-1:1;m.vx=m.face*62;if(Math.abs(threat.x-m.x)<TILE*1.4&&Math.abs(threat.y-m.y)<TILE&&m.attack<=0){m.attack=1.1;threat.hp-=32;threat.knockbackX=(threat.knockbackX||0)+m.face*280;threat.hitFlash=.18}}else m.vx=Math.sin(m.age*.2)*7}
    else if(m.type==='creeper'){const dx=player.x-m.x,dist=Math.abs(dx);m.fuse=m.fuse||0;
      if(dist<112){m.fuse+=dt;m.vx=0;if(m.fuse>1.35){const cx=Math.floor(m.x/TILE),cy=Math.floor(m.y/TILE);const radius=3;for(let yy=cy-radius;yy<=cy+radius;yy++)for(let xx=cx-radius;xx<=cx+radius;xx++){const dd=Math.hypot(xx-cx,yy-cy);if(dd<=radius&&tileAt(xx,yy)&&Math.random()<.72)setTile(xx,yy,0)}
@@ -2227,7 +2276,7 @@ function useSelected(){const px0=Math.floor(player.x/TILE),py0=Math.floor(player
  if(id===ID.chest){renderModal('chest',tg.x+','+tg.y);return}
  if(id===ID.workbench){renderModal('craft');return}
  if(id===ID.furnace){renderModal('furnace',tg.x+','+tg.y);return}
- if(id===ID.bed){bedSpawn={x:tg.x,y:tg.y};if(netConnected){const phase=((day%DAY_LEN)+DAY_LEN)%DAY_LEN/DAY_LEN;if(phase>.65||phase<.18)sendMsg({t:'sleep',x:tg.x,y:tg.y});else say('🛏️ تم تحديد نقطة الظهور — يمكنك النوم ليلًا فقط')}else say('🛏️ تم تحديد نقطة إعادة الظهور');save(false);return}
+ if(id===ID.bed){bedSpawn={x:tg.x,y:tg.y};const phase=((day%DAY_LEN)+DAY_LEN)%DAY_LEN/DAY_LEN;if(phase>.65||phase<.18){if(netConnected){sendMsg({t:'sleep',x:tg.x,y:tg.y});say('🛏️ طلبت النوم حتى الصباح')}else{day=Math.floor(day/DAY_LEN)*DAY_LEN+DAY_LEN*.18;lastSleepDay=Math.floor(day/DAY_LEN);mobs=mobs.filter(m=>m.type!=='phantom');say('🛏️ نمت حتى الصباح — عاد عدّاد الفانتوم للصفر')}}else say('🛏️ تم تحديد نقطة الظهور — يمكنك النوم ليلًا فقط');save(false);return}
  if(id===ID.campfire){player.hp=Math.min(100,player.hp+3);say('🔥 استرحت بجانب الموقد واستعدت بعض الصحة');return}
  if(id===ID.grass||id===ID.dirt){setTile(tg.x,tg.y,ID.farmland);say('تم حرث التربة')}
 }
@@ -2304,7 +2353,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)sa
 
 
 /* ============ 12.5) MULTIPLAYER ONLINE (WebSocket) ============ */
-let net=null,netId=null,netWorld=null,netConnected=false,commandAuthed=false,commandGameMode='survival',reconnectTries=0,netStateClock=0,netMobClock=0,netInvClock=0,netWorldDataClock=0,mobSeq=0,remoteMobClock=0;
+let net=null,netId=null,netWorld=null,netConnected=false,commandAuthed=false,commandGameMode='survival',reconnectTries=0,netStateClock=0,netMobClock=0,netInvClock=0,netWorldDataClock=0,netWorldDataRevision=0,mobSeq=0,remoteMobClock=0;
 let netPlayers=new Map(),remoteMobs=new Map(),netAccountId=null,netLobbyId=null;
 let mpServerUrl=localStorage.getItem('mp_server_url')||((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');
 if(location.host&&/^(wss?:\/\/)?[^/]+:8080$/i.test(mpServerUrl.replace(/^wss?:\/\//i,''))&&mpServerUrl.replace(/^wss?:\/\//i,'').split(':')[0]===location.hostname){mpServerUrl=(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws';localStorage.setItem('mp_server_url',mpServerUrl);}
@@ -2316,11 +2365,12 @@ const MP_WORLDS=[
  {id:'adventure',icon:'⛏️',name:'Adventure World',desc:'عالم مغامرات واستكشاف · تركيز على الكهوف والموارد والوحوش · لعب جماعي وتعاون'},
  {id:'creative',icon:'🧱',name:'Creative World',desc:'عالم بناء وإبداع · موارد بناء متاحة · مساحة مشتركة لبناء المنازل والمشروعات'}];
 function sendMsg(o){if(net&&net.readyState===1){try{net.send(JSON.stringify(o))}catch(e){}}}
-function syncPlayerProfile(){sendMsg({t:'inv',items,equipment,stats:{hp:player.hp,food:player.food,thirst:player.thirst,poison:player.poison,xp:player.xp,level:player.level,skin:skinIndex},durability,enchantments,bedSpawn})}
+function syncPlayerProfile(){sendMsg({t:'inv',items,equipment,stats:{hp:player.hp,food:player.food,thirst:player.thirst,poison:player.poison,xp:player.xp,level:player.level,skin:skinIndex,lastSleepDay},durability,enchantments,bedSpawn})}
 let authToken=localStorage.getItem('island_auth_token')||'',authAccount=null,authMode='login';
 function apiBase(){const u=new URL(mpServerUrl,location.href);return u.origin.replace(/^ws:/,'http:').replace(/^wss:/,'https:');}
+let accountXpTimer=0,accountXpPending=0;function queueAccountXP(n){accountXpPending+=Math.max(0,Math.floor(n||0));if(accountXpTimer)clearTimeout(accountXpTimer);accountXpTimer=setTimeout(async()=>{const delta=accountXpPending;accountXpPending=0;try{const d=await authRequest('/api/account/progress',{delta});if(d.account&&authAccount){authAccount=d.account;const status=$('accountStatus');if(status)status.textContent='👤 '+authAccount.name+' · ⭐ لفل '+(authAccount.level||1)+' · تقدمك محفوظ'}}catch(e){accountXpPending+=delta;console.warn('Account XP sync pending:',e.message)}},900)}
 async function authRequest(path,body){const r=await fetch(apiBase()+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(authToken?{Authorization:'Bearer '+authToken}:{})},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({error:'تعذر قراءة رد الخادم'}));if(!r.ok)throw new Error(d.error||'فشل الطلب');return d;}
-function setAuthState(a){authAccount=a||null;const status=$('accountStatus');if(status)status.textContent=a?'👤 '+a.name+' · تقدمك محفوظ':'👤 تلعب كضيف — سجّل لحفظ تقدمك بحساب';$('authLogout').style.display=a?'block':'none';if(a){guestName=a.name;localStorage.setItem('island_guest_name',guestName);activeSaveKey='island_account_'+a.id+'_solo';restoreSoloCloudSave().then(ok=>{if(ok&&$('accountStatus'))$('accountStatus').textContent='👤 '+a.name+' · تمت مزامنة تقدم السولو';});}else{activeSaveKey='island_guest_solo';}}
+function setAuthState(a){authAccount=a||null;const status=$('accountStatus');if(status)status.textContent=a?'👤 '+a.name+' · ⭐ لفل '+(a.level||1)+' · تقدمك محفوظ':'👤 تلعب كضيف — سجّل لحفظ تقدمك بحساب';$('authLogout').style.display=a?'block':'none';if(a){guestName=a.name;localStorage.setItem('island_guest_name',guestName);activeSaveKey='island_account_'+a.id+'_solo';restoreSoloCloudSave().then(ok=>{if(ok&&$('accountStatus'))$('accountStatus').textContent='👤 '+a.name+' · تمت مزامنة تقدم السولو';});}else{activeSaveKey='island_guest_solo';}}
 function showAuthDialog(mode){authMode=mode||'login';$('accountDialog').hidden=false;$('accountDialog').style.display='flex';$('authLoginTab').classList.toggle('active',authMode==='login');$('authRegisterTab').classList.toggle('active',authMode==='register');$('authSubmit').textContent=authMode==='login'?'تسجيل الدخول':'إنشاء الحساب';$('authMessage').textContent=authAccount?'تم تسجيل الدخول باسم '+authAccount.name:'استخدم نفس الاسم وكلمة السر في كل مرة.';}
 $('openAccount').onclick=()=>showAuthDialog(authAccount?'login':'login');$('closeAccount').onclick=()=>{$('accountDialog').style.display='none';$('accountDialog').hidden=true};$('authLoginTab').onclick=()=>showAuthDialog('login');$('authRegisterTab').onclick=()=>showAuthDialog('register');
 $('authSubmit').onclick=async()=>{const name=$('authName').value.trim(),password=$('authPassword').value;if(!name||!password){$('authMessage').textContent='اكتب الاسم وكلمة السر أولاً';return}const btn=$('authSubmit');btn.disabled=true;try{const d=await authRequest('/api/auth/'+(authMode==='register'?'register':'login'),{name,password});authToken=d.token;localStorage.setItem('island_auth_token',authToken);setAuthState(d.account);$('authMessage').textContent='✓ تم '+(authMode==='register'?'إنشاء الحساب':'تسجيل الدخول')+' بنجاح. تقدمك محفوظ.';$('authPassword').value='';setTimeout(()=>{$('accountDialog').style.display='none';$('accountDialog').hidden=true},900)}catch(e){$('authMessage').textContent='⚠ '+e.message}finally{btn.disabled=false}};
@@ -2492,7 +2542,7 @@ function v48InitToolbar(){
 function onNetMessage(ev){let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
  switch(msg.t){
   case 'welcome':{
-   reconnectTries=0;netId=msg.id;netWorld=msg.world;netLobbyId=String(msg.lobbyId||'');netAccountId=msg.accountId||guestId;netConnected=true;
+   reconnectTries=0;netId=msg.id;netWorld=msg.world;netLobbyId=String(msg.lobbyId||'');netAccountId=msg.accountId||guestId;netWorldDataRevision=Math.max(0,Number(msg.worldDataRevision)||0);netConnected=true;
    newWorld(msg.seed,msg.type);
    if(msg.story)story=Object.assign(makeDefaultStory(),msg.story);
    const storyDimensionSnapshot=story.worldSnapshots&&story.worldSnapshots[story.stage]||null;
@@ -2502,7 +2552,7 @@ function onNetMessage(ev){let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
    if(msg.kit)for(const k in msg.kit)items[k]=(items[k]||0)+msg.kit[k];
    spawn();
    if(storyDimensionSnapshot){storyRestore(storyDimensionSnapshot);items=(msg.inv&&msg.inv.items)||items;equipment=Object.assign({helmet:null,chest:null,legs:null,boots:null,shield:null},(msg.inv&&msg.inv.equipment)||equipment);durability=(msg.inv&&msg.inv.durability)||durability;enchantments=(msg.inv&&msg.inv.enchantments)||enchantments;bedSpawn=(msg.inv&&msg.inv.bedSpawn)||bedSpawn;}
-   if(savedStats){player.hp=savedStats.hp??100;player.food=savedStats.food??100;player.thirst=savedStats.thirst??100;player.poison=savedStats.poison??0;player.xp=savedStats.xp??0;player.level=savedStats.level??1;skinIndex=savedStats.skin??skinIndex;}
+   if(savedStats){player.hp=savedStats.hp??100;player.food=savedStats.food??100;player.thirst=savedStats.thirst??100;player.poison=savedStats.poison??0;player.xp=savedStats.xp??0;player.level=savedStats.level??1;skinIndex=savedStats.skin??skinIndex;lastSleepDay=Number.isFinite(Number(savedStats.lastSleepDay))?Math.max(0,Math.floor(Number(savedStats.lastSleepDay))):Math.floor((Number(msg.time)||day)/DAY_LEN);}else lastSleepDay=Math.floor((Number(msg.time)||day)/DAY_LEN);
    if(!storyDimensionSnapshot){const savedPos=(msg.inv&&msg.inv.position)||msg.spawn;if(savedPos&&Number.isFinite(+savedPos.x)&&Number.isFinite(+savedPos.y)){player.x=+savedPos.x;player.y=+savedPos.y;player.vx=player.vy=0;primeWorldAroundPlayer(3);unstick();}else sendMsg({t:'position:init',x:Math.round(player.x),y:Math.round(player.y)});}else{player.vx=player.vy=0;primeWorldAroundPlayer(3);unstick();}
    unstick();v48InitToolbar();$('socialTools').style.display='flex';$('chatToggle').style.display='block';
    netPlayers.clear();(msg.players||[]).forEach(p=>netPlayers.set(p.id,{name:p.name,skin:p.skin|0,face:1,cx:p.x,cy:p.y,tx:p.x,ty:p.y,anim:0}));
@@ -2524,7 +2574,7 @@ function onNetMessage(ev){let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
   case 'teleport:result':
    if(msg.ok){if(msg.kind==='random'){const safe=findSafePlayerSpawn(Math.max(8,Math.floor(msg.x/TILE)));player.x=safe.x;player.y=safe.y}else{player.x=msg.x;player.y=msg.y}player.vx=player.vy=0;primeWorldAroundPlayer(3);unstick();sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:0});say(msg.kind==='random'?'🧭 انتقلت إلى منطقة عشوائية جديدة':msg.kind==='spawn'?'تم الانتقال إلى سبون الردهة':'تم الانتقال إلى الموقع المحفوظ');}
    else say(msg.reason||'تعذر الانتقال');break;
-  case 'player:join':if(msg.id!==netId){netPlayers.set(msg.id,{name:msg.name,skin:msg.skin|0,face:1,cx:player.x,cy:player.y,tx:player.x,ty:player.y,anim:0});refreshPlist();say('👋 انضم إلى السيرفر: '+msg.name)}break;
+  case 'player:join':if(msg.id!==netId){const px=Number.isFinite(+msg.x)?+msg.x:player.x,py=Number.isFinite(+msg.y)?+msg.y:player.y;netPlayers.set(msg.id,{name:msg.name,skin:msg.skin|0,face:1,cx:px,cy:py,tx:px,ty:py,anim:0});refreshPlist();say('👋 انضم إلى السيرفر: '+msg.name)}break;
   case 'player:leave':netPlayers.delete(msg.id);refreshPlist();say('👋 غادر السيرفر: '+(msg.name||''));break;
   case 'state':{const p=netPlayers.get(msg.id);if(p){p.tx=msg.x;p.ty=msg.y;p.face=msg.face;p.skin=msg.skin|0;p.anim=msg.anim}break}
   case 'block':{applyingRemote=true;setTile(msg.x,msg.y,msg.tile);applyingRemote=false;break}
@@ -2536,14 +2586,15 @@ function onNetMessage(ev){let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
    if(msg.reason)say('⚠️ '+msg.reason);
    break}
   case 'door':{const k=msg.x+','+msg.y;doorData[k]=doorData[k]||{};doorData[k].open=!!msg.open;sfx('place');break}
-  case 'world:sync':crops=msg.crops||{};chestData=msg.chestData||{};furnaceData=msg.furnaceData||{};break
+  case 'world:sync':netWorldDataRevision=Math.max(netWorldDataRevision,Number(msg.revision)||0);crops=msg.crops||{};chestData=msg.chestData||{};furnaceData=msg.furnaceData||{};break
+  case 'world:sync:ack':netWorldDataRevision=Math.max(netWorldDataRevision,Number(msg.revision)||0);break
   case 'mob:spawn':{if(!msg.mob||typeof msg.mob.id!=='string')break;if(mobs.some(mm=>mm.id===msg.mob.id))break;const hostile=HOSTILE2.includes(msg.mob.type);const sx=Number.isFinite(+msg.mob.x)?+msg.mob.x:player.x,sy=Number.isFinite(+msg.mob.y)?+msg.mob.y:player.y;if(Math.abs(sx-player.x)>TILE*80||Math.abs(sy-player.y)>TILE*40)break;mobs.push({id:msg.mob.id,type:msg.mob.type,x:sx,y:sy,vx:0,vy:0,face:msg.mob.face<0?-1:1,hp:+msg.mob.hp|| (hostile?24:12),maxHp:+msg.mob.maxHp||(hostile?24:12),hostile,tamed:!!msg.mob.tamed,baby:!!msg.mob.baby,grow:+msg.mob.grow||0,sitting:!!msg.mob.sitting,ownerAccountId:msg.mob.ownerAccountId,age:0,attack:0,remote:true,profession:msg.mob.profession});break}
   case 'mob:state':{const m=mobs.find(mm=>mm.id===msg.id);if(m&&msg.state){Object.assign(m,{tamed:!!msg.state.tamed,baby:!!msg.state.baby,grow:+msg.state.grow||0,love:+msg.state.love||0,bcd:+msg.state.bcd||0,sitting:!!msg.state.sitting,hp:+msg.state.hp||m.hp,x:+msg.state.x||m.x,y:+msg.state.y||m.y,face:msg.state.face<0?-1:1});}break}
   case 'mob:death':{const ix=mobs.findIndex(mm=>mm.id===msg.id);if(ix>=0)mobs.splice(ix,1);break}
   // V49: damage dealt by another player is applied to this client's copy of the mob. hp never drops below 1 here, so only the attacker who lands the killing blow gets the loot.
   case 'mob:hit':{const mh=mobs.find(mm=>mm.id===msg.id);if(mh){mh.hp=Number.isFinite(+msg.hp)?Math.max(0,+msg.hp):Math.max(0,mh.hp-Math.min(60,Math.max(0,+msg.dmg||0)));mh.knockbackX=(mh.knockbackX||0)+(Math.max(-400,Math.min(400,+msg.kx||0)));mh.hitFlash=.14;if(mh.hp<=0){const ix=mobs.indexOf(mh);if(ix>=0)mobs.splice(ix,1);}}break}
   case 'mobs':{(msg.list||[]).forEach(sm=>{if(sm&&typeof sm.id==='string'&&netId&&!sm.id.startsWith(netId))remoteMobs.set(sm.id,sm)});break}
-  case 'time':day=msg.day;if(msg.message)addChatLine('',msg.message,true);break;
+  case 'time':day=msg.day;if(msg.sleptById&&msg.sleptById===netId){lastSleepDay=Math.floor(day/DAY_LEN);mobs=mobs.filter(m=>m.type!=='phantom');save(false)}if(msg.message)addChatLine('',msg.message,true);break;
   case 'weather':weather=msg.weather||'clear';addChatLine('',msg.message||('تغير الطقس إلى '+weather),true);break;
   case 'cmd:auth':commandAuthed=!!msg.ok;addChatLine('',msg.ok?'✅ تم تفعيل صلاحية الأوامر في هذا السيرفر.':'❌ '+(msg.reason||'كلمة السر غير صحيحة'),true);break;
   case 'cmd:give:result':if(msg.ok&&msg.items){items=msg.items;renderHot();save(false);addChatLine('','🎁 استلمت '+msg.count+' × '+(ITEMS[msg.item]?.n||msg.item)+' من السيرفر.',true);}else addChatLine('','❌ '+(msg.reason||'تعذر تنفيذ أمر give.'),true);break;
@@ -2564,7 +2615,7 @@ function netTick(dt){
  netStateClock+=dt;if(netStateClock>.1){netStateClock=0;sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:(Math.abs(player.vx)>25&&Math.abs(player.vy)<520)?1:0})}
  netMobClock+=dt;if(netMobClock>.34){netMobClock=0;sendMsg({t:'mobs',list:mobs.filter(m=>m.id&&((netId&&m.id.startsWith(netId))||(m.ownerAccountId&&m.ownerAccountId===netAccountId))).map(m=>({id:m.id,type:m.type,x:Math.round(m.x),y:Math.round(m.y),face:m.face,hp:m.hp,maxHp:m.maxHp,tamed:!!m.tamed,baby:!!m.baby,sitting:!!m.sitting}))})}
  netInvClock+=dt;if(netInvClock>12){netInvClock=0;syncPlayerProfile()}
- netWorldDataClock+=dt;if(netWorldDataClock>12){netWorldDataClock=0;const data={t:'world:sync',crops,chestData,furnaceData};try{if(JSON.stringify(data).length<26000)sendMsg(data)}catch(_){}}
+ netWorldDataClock+=dt;if(netWorldDataClock>12){netWorldDataClock=0;const data={t:'world:sync',baseRevision:netWorldDataRevision,crops,chestData,furnaceData};try{if(JSON.stringify(data).length<26000)sendMsg(data)}catch(_){}}
 }
 /* --- Server browser (live status) --- */
 function markServers(txt,on){document.querySelectorAll('#serverList [data-st]').forEach(el=>{el.textContent=txt;el.className='s-status '+(on?'on':'off')})}
@@ -2585,7 +2636,7 @@ $('serverHealthRefresh').addEventListener('click',refreshServerHealth);
 $('mpSaveUrl').onclick=()=>{const v=$('mpServerUrl').value.trim();if(!v)return say('اكتب عنوان الخادم أولاً');localStorage.setItem('mp_server_url',v);mpServerUrl=v;say('✅ تم حفظ عنوان الخادم')};
 $('plistbtn').onclick=()=>{if(netConnected)renderModal('plist')};
 setInterval(()=>{if(!$('menuServers').hidden){refreshServers($('lobbySearch')?.value||'');refreshServerHealth()}},20000);
-addEventListener('pagehide',()=>{if(netConnected){syncPlayerProfile();sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:0});sendMsg({t:'world:sync',crops,chestData,furnaceData})}});
+addEventListener('pagehide',()=>{if(netConnected){syncPlayerProfile();sendMsg({t:'state',x:Math.round(player.x),y:Math.round(player.y),face:player.face,skin:skinIndex,anim:0});sendMsg({t:'world:sync',baseRevision:netWorldDataRevision,crops,chestData,furnaceData})}});
 
 
 /* ============ V19 FULL ENDGAME SYSTEM (houses intentionally deferred) ============ */

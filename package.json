@@ -1,13 +1,13 @@
 {
   "name": "island-survival",
-  "version": "60.0.0",
-  "description": "ISLAND SURVIVAL V60 - authoritative block rejection and PostgreSQL persistence durable storage on hosted deployments",
+  "version": "63.0.0",
+  "description": "ISLAND SURVIVAL V63 - natural tree pass-through, placed log collision, smarter villager home routines and persistent account levels",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
     "check": "node --check server/server.js && npm run check:client",
     "check:client": "node scripts/check-client.js",
-    "test": "node scripts/combat-mining-test.js && node scripts/smoke-test.js && node scripts/v53-feature-test.js && node scripts/v54-regression-test.js && node scripts/v55-commands-test.js && node scripts/v57-config-test.js",
+    "test": "node scripts/combat-mining-test.js && node scripts/smoke-test.js && node scripts/v53-feature-test.js && node scripts/v54-regression-test.js && node scripts/v55-commands-test.js && node scripts/v57-config-test.js && node scripts/v62-feature-test.js && node scripts/v63-feature-test.js",
     "test:rules": "node scripts/combat-mining-test.js",
     "test:e2e": "node scripts/e2e-browser-test.js"
   },
